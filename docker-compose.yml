@@ -1,0 +1,35 @@
+version: '3.8'
+
+services:
+  frontend:
+    build:
+      context: .  # Use project root as context
+      dockerfile: src/Dockerfile  # Dockerfile is inside src/
+    container_name: frontend_container
+    ports:
+      - "4200:80"  # Map Nginx serving port correctly
+    depends_on:
+      - backend
+
+  db:
+    image: postgres:latest
+    container_name: postgres_db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: 3411
+      POSTGRES_DB: mca_app
+    ports:
+      - "5432:5432"
+
+  backend:
+    build:
+      context: ./backend  # Build from backend folder
+      dockerfile: Dockerfile
+    container_name: backend_container
+    env_file:
+      - ./backend/.env  # Use .env for environment variables
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app  # Mount backend folder to /app
+    restart: always

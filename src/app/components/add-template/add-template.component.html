@@ -1,0 +1,122 @@
+<router-outlet></router-outlet>
+<app-header></app-header> <!-- Header Component -->
+<app-sidebar></app-sidebar>
+
+<main id="main" class="main">
+
+  <div class="pagetitle">
+    <h1>{{isEdit == true ? "Edit Template" : "Add Template"}}</h1>
+    <nav>
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a routerLink="/addTemplate" routerLinkActive="active">Manage Template</a></li>
+        <li class="breadcrumb-item active">{{isEdit == true ? "Edit Template" : "Add Template"}}</li>
+      </ol>
+    </nav>
+  </div><!-- End Page Title -->
+  <div class="toast-container position-fixed top-0 end-0 p-2" style="z-index: 1050">
+    <div *ngIf="showToast" class="alert alert-{{toastType}} alert-dismissible fade show" role="alert">
+      <i class="bi bi-{{icon}} me-1"></i>
+      {{toastMessage}}
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+  </div>
+
+  <section class="section dashboard">
+    <div class="row">
+
+      <!-- Left side columns -->
+      <div class="col-lg-12">
+        <div class="row">
+
+          <div class="col-12">
+            <div class="card recent-sales overflow-auto">
+              <div class="card-body">
+                <h5 class="card-title">{{isEdit == true ? "Edit Template" : "Add Template"}}</h5>
+                <form [formGroup]="templateForm">
+                  <!-- Template Title -->
+                  <div class="mb-3">
+                    <label class="form-label">Template Title</label>
+                    <input type="text" class="form-control" formControlName="templateTitle" required />
+                    <span class="text-danger"
+                      *ngIf="f['templateTitle'].touched && f['templateTitle'].errors?.['required']">
+                      Template Title is required
+                    </span>
+                  </div>
+
+                  <!-- Template Parameters -->
+                  <div class="mb-3">
+                    <label class="form-label">Template Parameters</label>
+
+                    <!-- First Parameter (Always Visible & Required) -->
+                    <div class="d-flex align-items-center mb-2">
+                      <input type="text" class="form-control me-2" formControlName="firstParameter"
+                        placeholder="Parameter" required />
+
+                      <button type="button" class="btn btn-primary btn-sm" (click)="addParameter()"
+                        [disabled]="parameters.length >= 9"><i class="bi bi-plus"></i></button>
+                    </div>
+                    <span class="text-danger"
+                      *ngIf="f['firstParameter'].touched && f['firstParameter'].errors?.['required']">
+                      Template Parameter is required
+                    </span>
+
+                    <!-- Dynamic Parameters (Using formArrayName) -->
+                    <div formArrayName="parameters">
+                      <div *ngFor="let param of parameters.controls; let i = index"
+                        class="d-flex align-items-center mb-2">
+                        <input type="text" class="form-control me-2" [formControlName]="i"
+                          placeholder="Parameter {{ i + 2 }}" />
+                        <button type="button" class="btn btn-danger btn-sm" (click)="removeParameter(i)"><i
+                            class="bi bi-dash"></i></button>
+                      </div>
+                    </div>
+
+                    <!-- ChatGpt model -->
+                    <div class="mb-3 mt-2">
+                      <label class="form-label mt-2">ChatGPT Model</label>
+                      <select formControlName="ChatGpt" class="form-select" required>
+                        <option value="" hidden>Select ChatGPT Model</option>
+                        <option *ngFor="let chatGpt of  chatGptModels" [value]="chatGpt.param_value">{{ chatGpt.param_value | uppercase}}
+                        </option>
+                      </select>
+                      <span class="text-danger"
+                        *ngIf="f['ChatGpt'].touched && f['ChatGpt'].errors?.['required']">
+                        ChatGpt Model is required
+                      </span>
+
+                    </div>
+
+
+                    <!-- Template Content -->
+                    <div class="mb-3">
+                      <label class="form-label">Template Content</label>
+                      <!-- <textarea class="form-control" formControlName="templateContent" rows="4" required></textarea> -->
+                      <quill-editor formControlName="templateContent" [modules]="editorModules"></quill-editor>
+                      <span class="text-danger"
+                        *ngIf="f['templateContent'].touched && f['templateContent'].errors?.['required']">
+                        Template Content is required
+                      </span>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-center">
+                      <button class="btn btn-primary btn-sm mt-2" type="button" *ngIf="isEdit == false"
+                        (click)="onSubmit()">Add Template</button>
+                      <button class="btn btn-warning btn-sm mt-2" type="button" *ngIf="isEdit == true"
+                        (click)="updateTemplateDataBy()">Update
+                        Template</button>
+                    </div>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main><!-- End #main -->
+
+
+<app-footer></app-footer> <!-- Footer Component -->

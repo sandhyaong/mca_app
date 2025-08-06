@@ -1,0 +1,149 @@
+<router-outlet></router-outlet>
+<app-header></app-header> <!-- Header Component -->
+<app-sidebar></app-sidebar>
+
+<main id="main" class="main">
+
+    <div class="pagetitle">
+        <h1>Posts List</h1>
+        <nav>
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a routerLink="/userslist" routerLinkActive="active">Manage Posts</a></li>
+                <li class="breadcrumb-item active">Posts List</li>
+            </ol>
+        </nav>
+    </div><!-- End Page Title -->
+
+    <div class="toast-container position-fixed top-0 end-0 p-2" style="z-index: 1050">
+        <div *ngIf="showToast" class="alert alert-{{toastType}} alert-dismissible fade show" role="alert">
+            <i class="bi bi-{{icon}} me-1"></i>
+            {{toastMessage}}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    </div>
+
+    <section class="section dashboard">
+        <div class="row">
+
+            <!-- Left side columns -->
+            <div class="col-lg-12">
+                <div class="row">
+
+                    <div class="col-12">
+                        <div class="col-lg-12">
+                            <div class="row">
+                                <div class="col-12">
+                                    <div class="card recent-sales overflow-auto">
+                                        <div class="card-body">
+                                            <h5 class="card-title">Post List</h5>
+
+                                            <table #dataTable class="table table-borderless">
+                                                <thead>
+                                                    <tr>
+                                                        <th scope="col">Post Title</th>
+                                                        <th scope="col">Posting Platform</th>
+                                                        <th scope="col">Posting Status</th>
+                                                        <th scope="col">Created Date</th>
+                                                        <th scope="col">Schedule Date</th>
+                                                        <th scope="col">Actions</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr *ngFor="let post of posts">
+                                                        <td class="col-2">{{ post.post_title.split(' ').length > 5
+                                                            ? post.post_title.split(' ').slice(0, 5).join(' ') + '...'
+                                                            : post.post_title
+                                                            }}</td>
+                                                        <td class="col-2">{{ post.posting_platform }}</td>
+                                                        <td class="col-2">{{ post.post_status }}</td>
+                                                        <td>{{ post.post_posted_date_time | date: 'yyyy/MM/dd - HH:mm' }}</td>
+                                                        <td>{{ post.post_schedule_date_time | date: 'yyyy/MM/dd - HH:mm' }} - {{post.time_zone}}</td>
+                                                        <td>
+                                                            <div class="dropdown pointer">
+                                                                <a class="icon mx-4" data-bs-toggle="dropdown"
+                                                                    data-bs-popper="static">
+                                                                    <i class="bi bi-three-dots"></i>
+                                                                </a>
+                                                                <ul
+                                                                    class="dropdown-menu dropdown-menu-end dropdown-menu-arrow">
+                                                                    <li>
+                                                                        <a class="dropdown-item pointer view-post-btn"
+                                                                            [attr.data-postid]="post.postid">View
+                                                                            Post</a>
+                                                                    </li>
+                                                                    <li *ngIf="isAuthorized([Role.Admin, Role.Manager, Role.User]) && post.post_status !== 'Posted'">
+                                                                        <a class="dropdown-item pointer edit-post-btn"
+                                                                            [attr.data-postid]="post.postid">Edit
+                                                                            Post</a>
+                                                                    </li>
+                                                                    <li *ngIf="isAuthorized([Role.Admin, Role.Manager, Role.User])">
+                                                                        <a class="dropdown-item pointer duplicate-post-btn"
+                                                                            [attr.data-postid]="post.postid">Duplicate Post</a>
+                                                                    </li>
+                                                                    <li *ngIf="!isAuthorized([Role.Guest])">
+                                                                        <a class="dropdown-item pointer delete-post-btn"
+                                                                            [attr.data-postid]="post.postid">Delete
+                                                                            Post</a>
+                                                                    </li>
+                                                                </ul>
+                                                            </div>
+                                                        </td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+
+                                        </div>
+                                    </div>
+                                </div>
+
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Delete Button -->
+        <button class="btn btn-danger d-none" data-bs-toggle="modal" data-bs-target="#deleteModal" id="delete">
+            Delete
+        </button>
+
+        <!-- Delete Confirmation Modal -->
+        <div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="deleteModalLabel">
+                            <i class="bi bi-exclamation-triangle-fill text-danger"></i> Confirm Delete
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"
+                            id="close"></button>
+                    </div>
+                    <div class="modal-body">
+                        This changes can't be undone?
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="button" class="btn btn-danger" (click)="confirmDelete()">Delete</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+    </section>
+
+    <div *ngIf="loading" class="loading-overlay">
+        <div class="spinner-container">
+            <div class="spinner-border spinner-border-sm text-primary" style="width: 40px; height: 40px;" role="status">
+            </div>
+            <!-- <p class="loading-text-dark">Loading...</p> -->
+        </div>
+    </div>
+
+
+</main><!-- End #main -->
+
+
+<app-footer></app-footer> <!-- Footer Component -->

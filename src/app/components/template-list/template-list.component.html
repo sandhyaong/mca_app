@@ -1,0 +1,118 @@
+<router-outlet></router-outlet>
+<app-header></app-header> <!-- Header Component -->
+<app-sidebar></app-sidebar>
+
+<main id="main" class="main">
+
+  <div class="pagetitle">
+    <h1>Template List</h1>
+    <nav>
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a routerLink="/template-list" routerLinkActive="active">Manage Template</a></li>
+        <li class="breadcrumb-item active">Template List</li>
+      </ol>
+    </nav>
+  </div><!-- End Page Title -->
+
+  <div class="toast-container position-fixed top-0 end-0 p-2" style="z-index: 1050">
+    <div *ngIf="showToast" class="alert alert-{{toastType}} alert-dismissible fade show" role="alert">
+      <i class="bi bi-{{icon}} me-1"></i>
+      {{toastMessage}}
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+  </div>
+
+  <section class="section dashboard">
+    <div class="row">
+
+      <!-- Left side columns -->
+      <div class="col-lg-12">
+        <div class="row">
+
+          <div class="col-12">
+            <div class="card recent-sales overflow-auto">
+              <div class="card-body">
+                <h5 class="card-title">Template List</h5>
+                <table class="table table-borderless" #dataTable >
+                  <thead>
+                    <tr>
+                      <th scope="col">Template Title</th>
+                      <th scope="col">Template Parameters</th>
+                      <th scope="col">Created Date</th>
+                      <th scope="col">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (temp of tempList; track $index) {
+                    <tr>
+                      <td>{{temp.template_title}}</td>
+                      <td>{{temp.template_params.split(' ').length > 5
+                        ? temp.template_params.split(' ').slice(0, 5).join(' ') + '...'
+                        : temp.template_params}}</td>
+                      <td [attr.data-sort]="temp.created_date ? (temp.created_date | date: 'yyyy/MM/dd') : '' ">
+                        {{temp.created_date | date:'yyyy/MM/dd'}}</td>
+                      <td>
+                        <div class="dropdown pointer mx-4">
+                          <a class="icon mx-auto" data-bs-toggle="dropdown" data-bs-popper="static">
+                            <i class="bi bi-three-dots"></i>
+                          </a>
+                          <ul class="dropdown-menu dropdown-menu-end dropdown-menu-arrow">
+                            <li>
+                              <a class="dropdown-item pointer view-template-btn"
+                              [attr.data-template_id]="temp.template_id">View
+                                Template</a>
+                            </li>
+                            <li *ngIf="!isAuthorized([Role.Guest])">
+                              <a class="dropdown-item pointer edit-template-btn" [attr.data-template_id]="temp.template_id">Edit
+                                Template</a>
+                            </li>
+                            <li *ngIf="!isAuthorized([Role.Guest])">
+                              <a class="dropdown-item pointer edit-post-btn delete-template-btn" [attr.data-template_id]="temp.template_id">Delete Template</a>
+                            </li>
+                          </ul>
+                        </div>
+                      </td>
+                    </tr>
+                    }
+                  </tbody>
+                </table>
+
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Delete Button -->
+    <button class="btn btn-danger d-none" data-bs-toggle="modal" data-bs-target="#deleteModal" id="delete">
+      Delete
+    </button>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="deleteModalLabel">
+              <i class="bi bi-exclamation-triangle-fill text-danger"></i> Confirm Delete
+            </h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="close"></button>
+          </div>
+          <div class="modal-body">
+            This changes can't be undone?
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="button" class="btn btn-danger" (click)="confirmDelete()">Delete</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+</main><!-- End #main -->
+
+
+<app-footer></app-footer> <!-- Footer Component -->

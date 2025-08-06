@@ -1,0 +1,58 @@
+.card-header-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.checkbox-display{
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.filter {
+  z-index: 1;
+  transform: translateY(-5%);
+}
+.pointer {
+  cursor: pointer;
+}
+
+.bi-three-dots{
+  z-index: 0;
+}
+.display-card {
+  display: flex;
+  justify-content: space-between;
+}
+
+/* Make tabs container scrollable */
+.scrollable-tabs-container {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch; /* Enable smooth scrolling */
+    scrollbar-width: none; /* Hide scrollbar in Firefox */
+  }
+
+  /* Hide scrollbar in WebKit browsers */
+  .scrollable-tabs-container::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Ensure the tabs are in a single line */
+  .scrollable-tabs {
+    display: flex;
+    flex-wrap: nowrap;
+    white-space: nowrap;
+    overflow: auto;
+    height: 40px;
+  }
+
+  /* Ensure tab items are properly styled */
+  .nav-tabs .nav-item {
+    flex: none; /* Prevents tabs from wrapping */
+  }
+
+  /* Fix border issue and make active tab look proper */
+
+  .nav-tabs .nav-link.active {
+    border-bottom: 2px solid #007bff !important; /* Show active tab indicator */
+}

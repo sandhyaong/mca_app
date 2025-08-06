@@ -1,0 +1,210 @@
+<router-outlet></router-outlet>
+<app-header></app-header> <!-- Header Component -->
+<app-sidebar></app-sidebar>
+
+<main id="main" class="main">
+
+    <div class="pagetitle">
+        <h1>Calendar</h1>
+        <nav>
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a routerLink="/calendar" routerLinkActive="active">Pages</a></li>
+                <li class="breadcrumb-item active">Calendar</li>
+            </ol>
+        </nav>
+    </div><!-- End Page Title -->
+
+    <div class="toast-container position-fixed top-0 end-0 p-2" style="z-index: 1050">
+        <div *ngIf="showToast" class="alert alert-{{toastType}} alert-dismissible fade show" role="alert">
+            <i class="bi bi-{{icon}} me-1"></i>
+            {{toastMessage}}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    </div>
+    <section class="section dashboard">
+        <div class="row">
+
+            <!-- Left side columns -->
+            <div class="col-lg-12">
+                <div class="row">
+
+                    <div class="col-12">
+                        <div class="card recent-sales overflow-auto">
+                            <div class="card-body">
+                                <h5 class="card-title">Calendar</h5>
+                                <div class="calendar-container">
+                                    <div>
+                                        <h4>{{ currentDate | date: 'MMMM yyyy' }}</h4>
+                                        <span style="color: gray;">{{ currentDate | date: 'EEEE, d' }}</span>
+                                    </div>
+                                    <button type="button" class="upcoming-events mx-auto btn-sm bg-primary"
+                                        (click)="showUpcomingEvents()">Upcoming Events</button>
+                                    <!-- Popup Modal -->
+                                    <div class="popup-overlay" *ngIf="showPopup" (click)="closeDialog()">
+                                        <div class="popup-content" (click)="$event.stopPropagation()">
+                                            <div class="popup-header">
+                                                <h3 class="mt-2">Upcoming Events</h3>
+                                                <button class="close-btn" id="close" (click)="closePopup()">✖</button>
+                                            </div>
+
+                                            <div class="popup-body">
+                                                <div *ngIf="selectedMonthEvents.length > 0; else noEvents">
+                                                    <!-- <ul class="event-list">
+                                                    <li *ngFor="let event of selectedMonthEvents" class="upcoming-events">
+                                                      <div class="content">
+                                                        <div class="event-title">{{ event.title }}</div>
+                                                      <div class="event-date">{{ event.start | date: 'EEEE, MMMM d, y' }}</div>
+                                                      </div>
+                                                      <div class="options">
+                                                        <a class="icon mx-auto" data-bs-toggle="dropdown" data-bs-auto-close="outside"><i class="bi bi-three-dots"></i></a>
+                                                            <ul class="dropdown-menu dropdown-menu-end dropdown-menu-arrow">
+                                                            <li><a class="dropdown-item">Update Event</a>
+                                                            </li>
+                                                            <li class="pointer"><a class="dropdown-item">Genrated Post</a></li>
+                                                            </ul>
+                                                      </div>
+                                                    </li>
+                                                  </ul> -->
+                                                    <div class="card mb-2"
+                                                        *ngFor="let event of selectedMonthEvents ; let i = index"
+                                                        style="height: 4rem;">
+                                                        <div class="card-body position-relative">
+                                                            <!-- Options Icon -->
+                                                            <div class="position-absolute top-0 end-0 mt-2 me-2">
+                                                                <a class="icon text-dark" data-bs-toggle="dropdown"
+                                                                    data-bs-auto-close="true"
+                                                                    (click)="toggleOptionDropdown(i, $event)">
+                                                                    <i class="bi bi-three-dots"></i>
+                                                                </a>
+                                                                <ul class="dropdown-menu dropdown-menu-end"
+                                                                    [ngClass]="{'show': activeDropdownIndex === i}">
+                                                                    <li *ngIf="!isAuthorized([Role.Guest])"><a
+                                                                            class="dropdown-item pointer"
+                                                                            (click)="updateEvent(event)">Update
+                                                                            Event</a></li>
+                                                                    <li *ngIf="!isAuthorized([Role.Guest])"><a
+                                                                            class="dropdown-item pointer"
+                                                                            (click)="genrateEvent(event)">Generate
+                                                                            Post</a></li>
+                                                                    <li *ngIf="!isAuthorized([Role.Guest])"><a
+                                                                            class="dropdown-item pointer"
+                                                                            (click)="deleteEventById(event.id)">Delete
+                                                                            Event</a></li>
+                                                                    <li
+                                                                        *ngIf="!isAuthorized([Role.Admin, Role.Manager, Role.User])">
+                                                                        <a class="dropdown-item pointer" (click)="updateEvent(event)">View Event</a>
+                                                                    </li>
+                                                                </ul>
+                                                            </div>
+
+                                                            <!-- Event Content -->
+                                                            <h5 class="card-title p-2 m-0">{{ event.title }}</h5>
+                                                            <p class="text-muted small m-0 mx-2">{{ event.date | date:
+                                                                'EEEE, MMMM d, y' }}</p>
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+
+                                                <ng-template #noEvents>
+                                                    <div class="no-events">
+                                                        <img src="assets/img/no-upcoming-event.jpg" alt="No Events" />
+                                                        <p>No Upcoming Events Found</p>
+                                                    </div>
+                                                </ng-template>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <full-calendar [options]="calendarOptions"></full-calendar>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Delete Button -->
+        <button class="btn btn-danger d-none" data-bs-toggle="modal" data-bs-target="#deleteModal" id="delete">
+            Delete
+        </button>
+
+        <!-- Delete Confirmation Modal -->
+        <div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="deleteModalLabel">
+                            <i class="bi bi-exclamation-triangle-fill text-danger"></i> Confirm Delete
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"
+                            id="delete-close"></button>
+                    </div>
+                    <div class="modal-body">
+                        This changes can't be undone?
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="button" class="btn btn-danger" (click)="confirmDelete()">Delete</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+    </section>
+</main>
+
+
+
+
+<!-- add Event Modal  -->
+<button type="button" class="btn btn-primary add-event-modal" id="add-event-modal" data-bs-toggle="modal"
+    data-bs-target="#verticalycentered">
+    Vertically centered
+</button>
+<div class="modal fade" id="verticalycentered" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">{{isUpdate?"Event Details":"Add Event"}}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="close"></button>
+            </div>
+            <div class="modal-body">
+                <form class="row g-3" [formGroup]="addEventForm">
+                    <div class="col-12">
+                        <label class="form-label">Title<span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="validationDefault01" formControlName="title"
+                            value="title" placeholder="Enter Title" required [readonly]="isAuthorized([Role.Guest])">
+                        <span class="text-danger" *ngIf="f['title'].touched && f['title'].errors?.['required']">
+                            Title is required
+                        </span>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Description<span class="text-danger">*</span></label>
+                        <textarea class="form-control" id="validationDefault02" formControlName="description"
+                            value="description" placeholder="Enter Description" required [readonly]="isAuthorized([Role.Guest])"></textarea>
+                        <span class="text-danger"
+                            *ngIf="f['description'].touched && f['description'].errors?.['required']">
+                            Description is required
+                        </span>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-danger btn-sm" data-bs-dismiss="modal" (click)="openDeletePopup()">Delete</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary btn-sm" *ngIf="isAdded && !isAuthorized([Role.Guest])" (click)="addEvents()">Add
+                    Event</button>
+                <button type="button" class="btn btn-warning btn-sm" *ngIf="isUpdate && !isAuthorized([Role.Guest])" (click)="updateEventById()">Update
+                    Event</button>
+                <button type="button" class="btn btn-primary btn-sm" (click)="genratePostEvent()" *ngIf="!isAuthorized([Role.Guest])">Generate Post</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- upcomming event display view  -->
+
+<app-footer></app-footer> <!-- Footer Component -->

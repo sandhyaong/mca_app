@@ -1,0 +1,99 @@
+<router-outlet></router-outlet>
+<app-header></app-header> <!-- Header Component -->
+<app-sidebar></app-sidebar>
+
+<main id="main" class="main">
+
+  <div class="pagetitle">
+    <h1>Api Call Logs</h1>
+    <nav>
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a routerLink="/logs" routerLinkActive="active">Pages</a></li>
+        <li class="breadcrumb-item active">Api Call Logs</li>
+      </ol>
+    </nav>
+  </div><!-- End Page Title -->
+
+  <section class="section dashboard">
+    <div class="row">
+
+      <!-- Left side columns -->
+      <div class="col-lg-12">
+        <div class="row">
+
+          <div class="col-12">
+            <div class="card recent-sales overflow-auto">
+              <div class="card-body">
+                <h5 class="card-title">Api Call Logs</h5>
+
+
+                <table #dataTable class="table table-borderless">
+                  <thead>
+                    <tr>
+                      <th scope="col">Error Code</th>
+                      <th scope="col">Api Name</th>
+                      <th scope="col">Page Name</th>
+                      <th scope="col">Date</th>
+                      <th scope="col">Action</th>
+                      <!-- <th scope="col">Actions</th> -->
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let log of errorLogs">
+                      <td>{{log.error_code}}</td>
+                      <td>{{log.api_name}}</td>
+                      <td>{{log.page_name}}</td>
+                      <td>{{ log.current_date_time | date: 'yyyy/MM/dd HH:mm:ss' }}</td>
+                      <td><button class="btn btn-secondary btn-sm edit-post-btn" [attr.data-postid]="log.id"> Show
+                          Description
+                        </button></td>
+                    </tr>
+                  </tbody>
+                </table>
+
+              </div>
+            </div>
+          </div>
+
+
+        </div>
+      </div>
+
+    </div>
+
+    <!-- add Event Modal  -->
+    <button type="button" class="btn btn-primary add-event-modal d-none" id="add-event-modal" data-bs-toggle="modal"
+      data-bs-target="#verticalycentered">
+      Vertically centered
+    </button>
+    <div class="modal fade" id="verticalycentered" tabindex="-1">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title"><i class="bi bi-exclamation-triangle-fill"></i> Error Description</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="close"></button>
+          </div>
+          <div class="modal-body"
+            style="max-height: 300px; overflow-y: auto; word-wrap: break-word; white-space: pre-wrap;">
+            {{selectedLog?.error_log?.desc_apierror}}
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div *ngIf="loading" class="loading-overlay">
+    <div class="spinner-container">
+      <div class="spinner-border spinner-border-sm text-primary" style="width: 40px; height: 40px;" role="status"></div>
+      <!-- <p class="loading-text-dark">Loading...</p> -->
+    </div>
+  </div>
+
+</main>
+
+
+
+<app-footer></app-footer> <!-- Footer Component -->

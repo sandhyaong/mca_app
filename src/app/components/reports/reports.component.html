@@ -1,0 +1,63 @@
+
+<router-outlet></router-outlet>
+<app-header></app-header>  <!-- Header Component -->
+<app-sidebar></app-sidebar>
+
+<main id="main" class="main">
+
+    <div class="pagetitle">
+      <h1>Profile</h1>
+      <nav>
+        <ol class="breadcrumb">
+          <li class="breadcrumb-item"><a routerLink="/reports" routerLinkActive="active">Pages</a></li>
+          <li class="breadcrumb-item active">Reports</li>
+        </ol>
+      </nav>
+    </div><!-- End Page Title -->
+
+    <section class="section dashboard">
+      <div class="row">
+
+        <!-- Left side columns -->
+        <div class="col-lg-12">
+          <div class="row">
+
+            <div class="col-12">
+                <div class="card recent-sales overflow-auto">
+                  <div class="card-body">
+                    <h5 class="card-title">Reports</h5>
+                    <table class="table table-borderless" #dataTable >
+                      <thead>
+                        <tr>
+                          <th scope="col">User Name</th>
+                          <th scope="col">General Post Count</th>
+                          <th scope="col">News Article Post Count</th>
+                          <th scope="col">Calendar Event Post Count</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        @for (report of reports; track $index) {
+                        <tr>
+                          <td>{{report.user_name}}</td>
+                          <td class="text-center">{{report.general_post_count}}</td>
+                          <td class="text-center">{{report.news_article_post_count}}</td>
+                          <td class="text-center">{{report.calendar_event_post_count}}</td>
+
+                        </tr>
+                        }
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+
+
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+<app-footer></app-footer>  <!-- Footer Component -->

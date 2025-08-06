@@ -1,0 +1,312 @@
+<router-outlet></router-outlet>
+<app-header></app-header> <!-- Header Component -->
+<app-sidebar></app-sidebar>
+
+<main id="main" class="main">
+
+  <div class="pagetitle">
+    <h1>Configuration</h1>
+    <nav>
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a routerLink="/configuration" routerLinkActive="active">Pages</a></li>
+        <li class="breadcrumb-item active">Configuration</li>
+      </ol>
+    </nav>
+  </div><!-- End Page Title -->
+
+  <div class="toast-container position-fixed top-0 end-0 p-2" style="z-index: 1050">
+    <div *ngIf="showToast" class="alert alert-{{toastType}} alert-dismissible fade show" role="alert">
+      <i class="bi bi-{{icon}} me-1"></i>
+      {{toastMessage}}
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+  </div>
+
+
+  <section class="section dashboard">
+    <div class="row">
+
+      <!-- Left side columns -->
+      <div class="col-lg-12">
+        <div class="row">
+          <div class="col-12">
+            <div class="card recent-sales overflow-auto">
+              <div class="card-body">
+                <div class="card-header-top">
+                  <h5 class="card-title">Configuration</h5>
+
+                  <button type="button" class="btn btn-primary btn-sm"
+                    (click)="isAutoSelectTabActive() ? saveParaByParaType() : openAddParameterModal()">
+                    {{ isAutoSelectTabActive() ? 'Save Auto Select' : 'Add Parameter' }}</button>
+
+                  <button class="btn btn-primary btn-sm d-none" data-bs-toggle="modal"
+                    data-bs-target="#verticalycentered" id="parameter-modal"></button>
+                </div>
+
+                <!-- Bordered Tabs -->
+                <ul class="nav nav-tabs nav-tabs-bordered">
+                  <li class="nav-item">
+                    <button class="nav-link" [class.active]="selectedTabIndex === 0" data-bs-toggle="tab"
+                      data-bs-target="#audienceTab" (click)="setActiveTab('audience', 0)">
+                      Audience
+                    </button>
+                  </li>
+                  <li class="nav-item">
+                    <button class="nav-link" [class.active]="selectedTabIndex === 1" data-bs-toggle="tab"
+                      data-bs-target="#goalsTab" (click)="setActiveTab('goal', 1)">
+                      Goals
+                    </button>
+                  </li>
+                  <!-- <li class="nav-item">
+                    <button class="nav-link" [class.active]="selectedTabIndex === 2" data-bs-toggle="tab"
+                      data-bs-target="#platformTab" (click)="setActiveTab('platform', 2)">
+                      Platform
+                    </button>
+                  </li> -->
+                  <li class="nav-item">
+                    <button class="nav-link" [class.active]="selectedTabIndex === 5" data-bs-toggle="tab"
+                      data-bs-target="#toneTab" (click)="setActiveTab('tone', 5)">
+                      Tone
+                    </button>
+                  </li>
+                  <li class="nav-item">
+                    <button class="nav-link" [class.active]="selectedTabIndex === 3" data-bs-toggle="tab"
+                      data-bs-target="#sourceTab" (click)="setActiveTab('source', 3)">
+                      Source
+                    </button>
+                  </li>
+                  <!-- <li class="nav-item">
+                    <button class="nav-link" [class.active]="selectedTabIndex === 4" data-bs-toggle="tab"
+                      data-bs-target="#timeZoneTab" (click)="setActiveTab('timeZone', 4)">
+                      TimeZone
+                    </button>
+                  </li> -->
+                  <li class="nav-item">
+                    <button class="nav-link" [class.active]="selectedTabIndex === 7" data-bs-toggle="tab"
+                      data-bs-target="#timeZoneTab" (click)="setActiveTab('chatGpt', 7)">
+                      ChatGpt Model
+                    </button>
+                  </li>
+                  <li class="nav-item">
+                    <button class="nav-link" [class.active]="selectedTabIndex === 6" data-bs-toggle="tab"
+                      data-bs-target="#autoSelectTab" (click)="setActiveTab('autoSelect', 6)">
+                      Auto Select Parameters
+                    </button>
+                  </li>
+                </ul>
+
+                <!-- Tab Content -->
+                <div class="tab-content mt-3">
+                  <div *ngFor="let paramType of groupedParams | keyvalue; let i = index" class="tab-pane fade"
+                    [class.show]="i === selectedTabIndex" [class.active]="i === selectedTabIndex" [attr.id]="'tab' + i">
+                    <div class="row">
+                      <div class="col-md-4" *ngFor="let value of paramType.value">
+                        <div class="card shadow-sm">
+                          <div class="filter">
+                            <a class="icon" href="#" data-bs-toggle="dropdown"><i class="bi bi-three-dots"></i></a>
+                            <ul class="dropdown-menu dropdown-menu-end dropdown-menu-arrow">
+                              <li class="pointer" (click)="removeParameterById(value.paraid)"><a
+                                  class="dropdown-item">Remove</a></li>
+                            </ul>
+                          </div>
+                          <div class="card-body m-0 p-3">
+                            <p class="card-text p-0">{{ value.value }}</p>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                  </div>
+
+                  <!-- ✅ Fixed: ChatGPT Model Tab -->
+                  <div class="tab-pane fade" id="chatGptTab" [class.show]="selectedTabIndex === 7"
+                    [class.active]="selectedTabIndex === 7">
+
+                    <div class="row">
+                      <div class="col-md-4" *ngFor="let model of chatGptModels">
+                        <div class="card shadow-sm">
+                          <div class="filter">
+                            <a class="icon" href="#" data-bs-toggle="dropdown"><i class="bi bi-three-dots"></i></a>
+                            <ul class="dropdown-menu dropdown-menu-end dropdown-menu-arrow">
+                              <li class="pointer"><a
+                                  class="dropdown-item z-1" (click)="removeParameterById(model.paraid)">Remove</a></li>
+                            </ul>
+                          </div>
+                          <div class="card-body m-0 p-3">
+                            <p class="card-text p-0">{{ model.value }}</p>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Auto Select Parameters Tab -->
+                  <div class="tab-pane fade" id="autoSelectTab" [class.show]="selectedTabIndex === autoSelectTabIndex"
+                    [class.active]="selectedTabIndex === autoSelectTabIndex">
+                    <h6>Source :</h6>
+
+                    <!-- Add Navigation Tabs -->
+                    <ul class="nav nav-tabs nav-tabs-bordered scrollable-tabs scrollable-tabs-container"
+                      (wheel)="onScroll($event)" (mousedown)="onMouseDown($event)" (mousemove)="onMouseMove($event)"
+                      (mouseup)="onMouseUp()" (mouseleave)="onMouseUp()" #scrollTabs>
+                      <!-- Individual Source Tabs -->
+                      <li class="nav-item" *ngFor="let section of autoSelectSections; let i = index">
+                        <button class="nav-link" [class.active]="selectedAutoSelectTabIndex['source'] === i"
+                          (click)="setActiveAutoSelectTab('source', i, section.source.paraid)">
+                          {{ section.source.value }}
+                        </button>
+                      </li>
+                    </ul>
+                    <!-- Tab Content -->
+                    <div class="tab-content mt-3">
+                      <div class="tab-pane fade " [class.show]="selectedAutoSelectTabIndex['allSources'] === 0"
+                        [class.active]="selectedAutoSelectTabIndex['allSources'] === 0">
+                        <div class="row">
+                          <div class="col-md-4" *ngFor="let section of autoSelectSections">
+                            <div class="card shadow-sm">
+                              <div class="card-body m-0 p-3">
+                                <h6 class="bg-light p-2">{{ section.source.value }}</h6>
+                                <p class="card-text">{{ section.source.value }}</p>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <!-- Bordered Tabs -->
+                      <ul class="nav nav-tabs nav-tabs-bordered mt-3">
+                        <li class="nav-item">
+                          <button class="nav-link" [class.active]="selectedTabIndex2 === 0" data-bs-toggle="tab"
+                            data-bs-target="#audienceTab" (click)="setActiveTabTwo('audience', 0)">
+                            Audience
+                          </button>
+                        </li>
+                        <li class="nav-item">
+                          <button class="nav-link" [class.active]="selectedTabIndex2 === 1" data-bs-toggle="tab"
+                            data-bs-target="#goalsTab" (click)="setActiveTabTwo('goal', 1)">
+                            Goals
+                          </button>
+                        </li>
+                        <!-- <li class="nav-item">
+                          <button class="nav-link" [class.active]="selectedTabIndex2 === 2" data-bs-toggle="tab"
+                            data-bs-target="#platformTab" (click)="setActiveTabTwo('platform', 2)">
+                            Platform
+                          </button>
+                        </li> -->
+                        <li class="nav-item">
+                          <button class="nav-link" [class.active]="selectedTabIndex2 === 5" data-bs-toggle="tab"
+                            data-bs-target="#toneTab" (click)="setActiveTabTwo('tone', 5)">
+                            Tone
+                          </button>
+                        </li>
+                      </ul>
+
+                      <!-- Tab Content: Wrap All `tab-pane` Inside `tab-content` -->
+                      <div class="tab-content mt-4">
+                        <div *ngFor="let paramType of groupedParams | keyvalue; let i = index" class="tab-pane fade"
+                          [class.show]="i === selectedTabIndex2" [class.active]="i === selectedTabIndex2"
+                          [attr.id]="'tab' + i">
+
+                          <div class="row mt-4">
+                            <div class="col-md-4" *ngFor="let value of paramType.value">
+                              <div class="card shadow-sm">
+                                <div class="card-body m-0 p-3 checkbox-display">
+                                  <p class="card-text p-0">{{ value.value }}</p>
+                                  <input type="checkbox"
+                                    [checked]="isChecked(value.paraid, autocheckedParameter, selectedTabIndex2)"
+                                    (input)="onCheckboxChange(value.paraid, $event)">
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+
+                        </div>
+                      </div>
+                    </div>
+                    <div>
+
+                    </div>
+                  </div>
+
+                </div>
+
+              </div>
+            </div>
+          </div>
+
+
+        </div>
+      </div>
+
+
+
+      <!-- Delete Button -->
+      <button class="btn btn-danger d-none" data-bs-toggle="modal" data-bs-target="#deleteModal" id="delete">
+        Delete
+      </button>
+
+      <!-- Delete Confirmation Modal -->
+      <div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h5 class="modal-title" id="deleteModalLabel">
+                <i class="bi bi-exclamation-triangle-fill text-danger"></i> Confirm Delete
+              </h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"
+                id="close-delete"></button>
+            </div>
+            <div class="modal-body">
+              This changes can't be undone?
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+              <button type="button" class="btn btn-danger" (click)="confirmDelete()">Delete</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <div class="modal fade" id="verticalycentered" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="addParameterModalLabel">Add Parameter</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" id="close"></button>
+        </div>
+        <div class="modal-body">
+          <form #paramForm="ngForm">
+            <!-- Param Type (Auto Select based on Active Tab) -->
+            <div class="mb-3 d-none">
+              <label for="paramType" class="form-label">Parameter Type</label>
+              <input type="text" class="form-control" id="paramType" [(ngModel)]="paramType" name="paramType" readonly>
+            </div>
+
+            <!-- Param Value (User Input) -->
+            <div class="mb-3">
+              <label for="paramValue" class="form-label">Parameter Title</label>
+              <input type="text" class="form-control" id="paramValue" [(ngModel)]="paramValue" #paramValueRef="ngModel"
+                name="paramValue" required>
+              <small *ngIf="paramValueRef.invalid && paramValueRef.touched" class="text-danger">
+                Parameter Title is required.
+              </small>
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
+          <button type="button" class="btn btn-primary btn-sm" (click)="saveparameterData(paramForm)">Add
+            Parameter</button>
+        </div>
+      </div>
+    </div>
+  </div><!-- End Vertically centered Modal-->
+
+
+</main><!-- End #main -->
+
+
+<app-footer></app-footer> <!-- Footer Component -->

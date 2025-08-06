@@ -1,0 +1,206 @@
+<!-- ======= Sidebar ======= -->
+<aside id="sidebar" class="sidebar">
+
+  <ul class="sidebar-nav" id="sidebar-nav">
+
+    <li class="nav-item">
+      <a class="nav-link" routerLink="/dashboard" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"
+        [class.collapsed]="currentRoute !== '/dashboard'">
+        <i class="bi bi-grid"></i>
+        <span>Dashboard</span>
+      </a>
+    </li>
+
+    <!-- End Dashboard Nav -->
+
+    <li class="nav-item" *ngIf="!isAuthorized([Role.User, Role.Guest])">
+      <a class="nav-link" (click)="toggleusers()" [class.active]="isActive('/addusers') || isActive('/users-list')"
+        [class.collapsed]="isusersCollapsed">
+        <i class="ri-user-settings-fill"></i>
+        <span>Manage Users</span>
+        <i class="bi bi-chevron-down ms-auto"></i>
+      </a>
+      <ul id="forms-nav" class="nav-content" [class.collapse]="isusersCollapsed">
+        <li>
+          <a routerLink="/userslist" routerLinkActive="active">
+            <i class="bi bi-circle"></i><span>Users List</span>
+          </a>
+        </li>
+        <li>
+          <a routerLink="/addusers" routerLinkActive="active">
+            <i class="bi bi-circle"></i><span>Add User</span>
+          </a>
+        </li>
+      </ul>
+    </li>
+
+    <li class="nav-item">
+      <a class="nav-link" (click)="togglepost()" [class.active]="isActive('/generate-post') || isActive('/post-list')"
+        [class.collapsed]="ispostCollapsed">
+        <i class="bi bi-file-post"></i>
+        <span>Posts</span>
+        <i class="bi bi-chevron-down ms-auto"></i>
+      </a>
+      <ul id="forms-nav" class="nav-content" [class.collapse]="ispostCollapsed">
+        <li *ngIf="!isAuthorized([Role.Guest])">
+          <a routerLink="/generate-post" routerLinkActive="active">
+            <i class="bi bi-circle"></i><span>Generate Post</span>
+          </a>
+        </li>
+        <li>
+          <a routerLink="/post-list" [ngClass]="{'active': isActive('/post-list')}">
+            <i class="bi bi-circle"></i><span>Post List</span>
+          </a>
+        </li>
+      </ul>
+    </li>
+
+    <li class="nav-item">
+      <a class="nav-link" (click)="toggleNewsPull()" [class.active]="isActive('/sbsarticle')"
+        [class.collapsed]="isNewsPullCollapsed">
+        <i class="bi bi-newspaper"></i>
+        <span>News Pull</span>
+        <i class="bi bi-chevron-down ms-auto"></i>
+      </a>
+      <ul id="forms-nav" class="nav-content" [class.collapse]="isNewsPullCollapsed">
+        <li>
+          <a routerLink="/sbsarticle" routerLinkActive="active">
+            <i class="bi bi-circle"></i><span>SBS Articles</span>
+          </a>
+        </li>
+        <li>
+          <a routerLink="/ahaarticle" routerLinkActive="active">
+            <i class="bi bi-circle"></i><span>Australian Home Affairs Articles</span>
+          </a>
+        </li>
+      </ul>
+    </li>
+
+
+    <!-- calendar  -->
+    <li class="nav-item">
+      <a class="nav-link" routerLink="/calendar" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"
+        [class.collapsed]="currentRoute !== '/calendar'">
+        <i class="bi bi-calendar-event"></i>
+        <span>Calendar</span>
+      </a>
+    </li>
+
+
+    <!-- internal- internal-analysis -->
+
+    <!-- <li class="nav-item">
+      <a class="nav-link" routerLink="/internal-analysis" routerLinkActive="active"
+         [routerLinkActiveOptions]="{ exact: true }"
+         [class.collapsed]="currentRoute !== '/internal-analysis'">
+        <i class="bi bi-bar-chart-line"></i>
+        <span>Internal Analysis</span>
+      </a>
+    </li> -->
+
+    <li class="nav-item">
+      <a class="nav-link" (click)="toggleTemplate()"
+        [class.active]="isActive('/addTemplate') || isActive('/template-list')" [class.collapsed]="isTempleteCollapsed">
+        <i class="bi bi-layout-text-window-reverse"></i>
+        <span>Template</span>
+        <i class="bi bi-chevron-down ms-auto"></i>
+      </a>
+      <ul id="forms-nav" class="nav-content" [class.collapse]="isTempleteCollapsed">
+        <li *ngIf="!isAuthorized([Role.Guest])">
+          <a routerLink="/template-list" [ngClass]="{'active': isActive('/template-list')}">
+            <i class="bi bi-circle"></i><span>Template List</span>
+          </a>
+        </li>
+        <li *ngIf="!isAuthorized([Role.Guest])">
+          <a routerLink="/addTemplate" routerLinkActive="active">
+            <i class="bi bi-circle"></i><span>Add Template</span>
+          </a>
+        </li>
+        <li>
+          <a routerLink="/template-post" [ngClass]="{'active': isActive('/template-post')}">
+            <i class="bi bi-circle"></i><span>Template Post</span>
+          </a>
+        </li>
+
+        <li *ngIf="router.url === '/edit-template-post'">
+          <a routerLink="/edit-template-post" routerLinkActive="active">
+            <i class="bi bi-circle"></i><span>Edit Template Post</span>
+          </a>
+        </li>
+      </ul>
+    </li>
+
+
+
+    <!-- End Forms Nav -->
+
+    <li class="nav-heading">Pages</li>
+
+    <li class="nav-item">
+      <a class="nav-link" routerLink="/profile" routerLinkActive="active"
+        [class.collapsed]="!currentRoute.startsWith('/profile')">
+        <i class="bx bx-user-circle"></i>
+        <span>Profile</span>
+      </a>
+    </li>
+
+
+
+
+    <li class="nav-item" *ngIf="!isAuthorized([Role.User, Role.Guest])">
+      <a class="nav-link" routerLink="/configuration" routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }" [class.collapsed]="currentRoute !== '/configuration'">
+        <i class="bi bi-gear"></i>
+        <span>Configuration
+        </span>
+      </a>
+    </li>
+
+
+    <!-- Api Cerdential  -->
+    <li class="nav-item" *ngIf="!isAuthorized([Role.Manager ,Role.User, Role.Guest])">
+      <a class="nav-link" routerLink="/allcredentials" routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }" [class.collapsed]="currentRoute !== '/allcredentials'">
+        <i class="bi bi-shield-lock"></i>
+        <span>Api Credential</span>
+      </a>
+    </li>
+
+
+    <li class="nav-item" *ngIf="!isAuthorized([Role.User, Role.Guest])">
+      <a class="nav-link" routerLink="/reports" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"
+        [class.collapsed]="currentRoute !== '/reports'">
+        <i class="bi bi-card-list"></i>
+        <span>Reports</span>
+      </a>
+    </li>
+
+
+
+    <li class="nav-item" *ngIf="!isAuthorized([Role.Manager, Role.User, Role.Guest])">
+      <a class="nav-link" routerLink="/logs" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"
+        [class.collapsed]="currentRoute !== '/logs'">
+        <i class="bi bi-person"></i>
+        <span>Activity Logs</span>
+      </a>
+    </li>
+
+    <li class="nav-item" *ngIf="!isAuthorized([Role.Manager, Role.User, Role.Guest])">
+      <a class="nav-link" routerLink="/error-call-logs" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"
+        [class.collapsed]="currentRoute !== '/error-call-logs'">
+        <i class="bi bi-exclamation-triangle-fill"></i>
+        <span>Api Call Logs</span>
+      </a>
+    </li>
+
+    <li class="nav-item">
+      <button class="nav-link collapsed logout-btn" (click)="logout()">
+        <i class="bi bi-box-arrow-right"></i>
+        <span>Sign Out</span>
+      </button>
+    </li>
+
+
+  </ul>
+
+</aside><!-- End Sidebar-->

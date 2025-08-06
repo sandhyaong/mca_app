@@ -1,0 +1,79 @@
+<router-outlet></router-outlet>
+<app-header></app-header> <!-- Header Component -->
+<app-sidebar></app-sidebar>
+
+<main id="main" class="main">
+
+  <div class="pagetitle">
+    <h1>{{isEdit == true ? "Edit Users" : "Add Users"}}</h1>
+    <nav>
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a routerLink="/addusers" routerLinkActive="active">Manage Users</a></li>
+        <li class="breadcrumb-item active">{{isEdit == true ? "Edit Users" : "Add Users"}}</li>
+      </ol>
+    </nav>
+  </div><!-- End Page Title -->
+  <div class="toast-container position-fixed top-0 end-0 p-2" style="z-index: 1050">
+    <div *ngIf="showToast" class="alert alert-{{toastType}} alert-dismissible fade show" role="alert">
+      <i class="bi bi-{{icon}} me-1"></i>
+      {{toastMessage}}
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+  </div>
+
+  <section class="section dashboard">
+    <div class="row">
+
+      <!-- Left side columns -->
+      <div class="col-lg-12">
+        <div class="row">
+
+          <div class="col-12">
+            <div class="card recent-sales overflow-auto">
+              <div class="card-body">
+                <h5 class="card-title">{{isEdit == true ? "Edit Users" : "Add Users"}}</h5>
+                <form class="row g-3" [formGroup]="addUserForm">
+                  <div class="col-md-6">
+                    <label class="form-label">Name<span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="validationDefault01" formControlName="name" placeholder="Enter Name" required>
+                    <span class="text-danger" *ngIf="f['name'].touched && f['name'].errors?.['required']">
+                      Name is required
+                    </span>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label">Email<span class="text-danger">*</span></label>
+                    <input type="text" class="form-control" id="validationDefault02"  formControlName="email" placeholder="Enter Email" (blur)="checkEmailExists()" required>
+                    <span class="text-danger" *ngIf="f['email'].touched && f['email'].errors?.['required']">
+                      Email is required
+                    </span>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label">Role<span class="text-danger">*</span></label>
+                    <select class="form-control"  formControlName="role" required>
+                      <option value="" selected hidden>Select Role</option>
+                      @for (role of roles; track $index) {
+                        <option [value]="role.role">{{role.role | titlecase}}</option>
+                      }
+                    </select>
+                    <span class="text-danger" *ngIf="f['role'].touched && f['role'].errors?.['required']">
+                      Role is required
+                    </span>
+                  </div>
+                  <div class="d-grid gap-2 d-md-flex justify-content-md-center">
+                    <button class="btn btn-primary btn-sm mt-2" type="button" *ngIf="isEdit == false"  (click)="addUsersData()">Add User</button>
+                    <button class="btn btn-warning btn-sm mt-2" type="button" *ngIf="isEdit == true" (click)="updateUserData()">Update User</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+</main><!-- End #main -->
+
+
+<app-footer></app-footer> <!-- Footer Component -->

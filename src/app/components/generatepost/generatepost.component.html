@@ -1,0 +1,1208 @@
+<router-outlet></router-outlet>
+<app-header></app-header> <!-- Header Component -->
+<app-sidebar></app-sidebar>
+
+<main id="main" class="main">
+
+  <div class="pagetitle">
+    <h1>Generate Post</h1>
+    <nav>
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a routerLink="/generate-post" routerLinkActive="active">Posts</a></li>
+        <li class="breadcrumb-item active">Generate Post</li>
+      </ol>
+    </nav>
+  </div><!-- End Page Title -->
+  <div class="toast-container position-fixed top-0 end-0 p-2" style="z-index: 1050">
+    <div *ngIf="showToast" class="alert alert-{{toastType}} alert-dismissible fade show" role="alert">
+      <i class="bi bi-{{icon}} me-1"></i>
+      {{toastMessage}}
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+  </div>
+
+  <section class="section dashboard">
+    <div class="row">
+
+      <!-- Left side columns -->
+      <div class="col-lg-12">
+        <div class="row">
+
+          <div class="col-12">
+
+            <div class="card mb-4 shadow-sm" *ngIf="!postId">
+              <div class="card-body" *ngIf="sourceDetails">
+                <div class="filter">
+                  <a class="icon" href="#" data-bs-toggle="dropdown"><i class="bi bi-three-dots"></i></a>
+                  <ul class="dropdown-menu dropdown-menu-end dropdown-menu-arrow">
+                    <li (click)="removeFromGenratePost()" class="pointer"><a class="dropdown-item">Remove</a></li>
+                  </ul>
+                </div>
+                <div *ngIf="event">
+                  <h2 class="card-title">Event Details</h2>
+                  <p><strong>Title:</strong> {{ event.title }}</p>
+                  <p><strong>Date:</strong> {{ event.date}}</p>
+                  <p><strong>Description:</strong> {{ event.description }}</p>
+                </div>
+                <div class="article" *ngIf="article">
+                  <div class="filter">
+                    <a class="icon" href="#" data-bs-toggle="dropdown"><i class="bi bi-three-dots"></i></a>
+                    <ul class="dropdown-menu dropdown-menu-end dropdown-menu-arrow">
+                      <li><a class="dropdown-item" [href]="article.article_url" target="_blank">View Article</a>
+                      </li>
+                      <li (click)="removeFromGenratePost()" class="pointer"><a class="dropdown-item">Remove</a></li>
+                    </ul>
+                  </div>
+                  <div class="row g-0">
+                    <h5 class="card-title"> Source Details</h5>
+                    <div class="col-md-2">
+                      <img src="{{article.image_url?article.image_url:article.image}}"
+                        class="img-fluid rounded-start mt-4" alt="{{ article.title }}">
+                    </div>
+                    <div class="col-md-10">
+                      <div class="card-body">
+                        <h5 class="card-title">{{ article.title }}</h5>
+                        <p class="text-muted small">Published on {{ article.date | date:'MMMM d, y' }}</p>
+                        <p class="card-text">{{ article.summary }}</p>
+                        <p class="card-text" hidden id="articleContent">{{ article.content }}</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="card recent-sales overflow-auto">
+              <div class="card-body">
+                <h5 class="card-title">Generate Post</h5>
+                <form class="row g-3" [formGroup]="postForm">
+                  <!-- Post Title -->
+                  <div class="col-md-4">
+                    <label class="form-label">Post Title</label>
+                    <input type="text" class="form-control" formControlName="title" placeholder="Enter post title"
+                      required />
+                    <span class="text-danger" *ngIf="hasError('title') && draft == true">
+                      Post Title is required
+                    </span>
+                  </div>
+
+                  <!-- Post Schedule Date -->
+                  <div class="col-md-4">
+                    <label class="form-label">Post Schedule Date</label>
+                    <input type="date" id="date" class="form-control" formControlName="post_schedule_date_time" required
+                      (click)="openDatePicker()" />
+                    <span class="text-danger" *ngIf="hasError('post_schedule_date_time') && draft == true">
+                      Post Schedule Date is required
+                    </span>
+                  </div>
+
+                  <div class="col-md-4">
+                    <label class="form-label" for="time">Select Time:</label>
+                    <input class="form-control" id="time" type="time" formControlName="selectedTime"
+                      (click)="openTimePicker()" />
+                  </div>
+
+
+                  <div class="col-md-4">
+                    <label for="time_zone" class="form-label">Select Time Zone:</label>
+                    <!-- <select id="time_zone" formControlName="time_zone" class="form-select">
+                      <option *ngFor="let tz of timezones" [value]="tz.param_value">{{ tz.param_value }}</option>
+                    </select> -->
+                    <ng-select class="w-100 z-2" [items]="timezones" bindLabel="param_value" bindValue="param_value"
+                      formControlName="time_zone" [searchable]="true" [multiple]="false" [clearable]="false"
+                      placeholder="Select a time zone" required>
+                    </ng-select>
+                  </div>
+
+
+                  <!-- ChatGpt model -->
+                  <div class="col-md-4">
+                    <label class="form-label">ChatGPT Model:</label>
+                    <select formControlName="ChatGpt" class="form-select" required>
+                      <option value="" hidden>Select ChatGPT Model</option>
+                      <option *ngFor="let chatGpt of  chatGptModels" [value]="chatGpt.param_value">{{
+                        chatGpt.param_value | uppercase }}
+                      </option>
+                    </select>
+                    <span class="text-danger" *ngIf="hasError('ChatGpt')">
+                      ChatGPT Model is required
+                    </span>
+                  </div>
+
+
+
+                  <!-- <div class="col-md-4">
+                    <label class="form-label">Post Image Url</label>
+                    <input type="text" class="form-control" formControlName="image_url"
+                      placeholder="Enter Image Public Url Sprated By (,)" />
+
+                  </div> -->
+
+                  <!-- Post source  -->
+                  <div class="col-md-4">
+                    <label class="form-label">Post Source:</label>
+                    <select formControlName="source" class="form-select" required (change)="onSourceChange($event)">
+                      <option value="" hidden>Select Source</option>
+                      <option *ngFor="let source of postSources" [value]="source.param_value">{{ source.param_value }}
+                      </option>
+                    </select>
+                    <span class="text-danger" *ngIf="hasError('source')">
+                      Post Source is required
+                    </span>
+                  </div>
+                  <!-- Post Goal (Multi-Select) -->
+                  <div class="col-md-4">
+                    <label class="form-label">Post Goal</label>
+                    <ng-select [items]="goals" formControlName="goal" bindLabel="param_value" bindValue="param_value"
+                      [multiple]="true" [searchable]="false" placeholder="Select Goals" *ngIf="goals.length > 0"
+                      required class="z-1">
+                    </ng-select>
+                    <span class="text-danger" *ngIf="hasError('goal')">
+                      Goals are required
+                    </span>
+                    <span class="text-danger" *ngIf="postForm.get('goal')?.hasError('multiSelectRequired')">
+                      Please select at least one goal
+                    </span>
+                  </div>
+
+                  <!-- Post Tone (Multi-Select) -->
+                  <div class="col-md-4">
+                    <label class="form-label">Post Tone</label>
+                    <ng-select [items]="tones" bindLabel="param_value" bindValue="param_value" formControlName="tone"
+                      [multiple]="true" [searchable]="false" placeholder="Select Tone" *ngIf="tones.length > 0"
+                      required>
+                    </ng-select>
+                    <span class="text-danger" *ngIf="hasError('tone')">
+                      Tones are required
+                    </span>
+                    <span class="text-danger" *ngIf="postForm.get('tone')?.hasError('multiSelectRequired')">
+                      Please select at least one tone
+                    </span>
+                  </div>
+
+                  <!-- Post Target Audience (Multi-Select) -->
+                  <div class="col-md-4">
+                    <label class="form-label">Post Target Audience</label>
+                    <ng-select [items]="audiences" bindLabel="param_value" bindValue="param_value"
+                      formControlName="audience" [multiple]="true" [searchable]="false" placeholder="Select Audiences"
+                      *ngIf="audiences.length > 0" required>
+                    </ng-select>
+                    <span class="text-danger" *ngIf="hasError('audience')">
+                      Audiences are required
+                    </span>
+                    <span class="text-danger" *ngIf="postForm.get('audience')?.hasError('multiSelectRequired')">
+                      Please select at least one audience
+                    </span>
+                  </div>
+
+
+                  <!-- <div class="col-md-4">
+                    <label class="form-label">Post Platform:</label>
+                    <ng-select [items]="platForms" bindLabel="param_value" bindValue="param_value"
+                      formControlName="platform" [multiple]='true' [searchable]="false"
+                      (change)="onPlatformChange($event)" placeholder="Select Posting Platform"
+                      *ngIf="platForms.length > 0" required>
+                    </ng-select>
+                    <span class="text-danger" *ngIf="hasError('platform')">
+                      Post PlatForm is required
+                    </span>
+                  </div> -->
+
+                  <div class="col-md-4">
+                    <label class="form-label">Select Social Media Groups:
+                      <button class="btn btn btn-primary btn-sm" (click)="viewSelectedGroups()">View Groups</button>
+                    </label>
+                    <ng-select [items]="allGroupNames" bindLabel="" bindValue="" formControlName="socialMediaGroups"
+                      [multiple]="true" [searchable]="true" placeholder="Select Posting Platform"
+                      *ngIf="allGroupNames.length > 0" required>
+                    </ng-select>
+
+                    <!-- <span class="text-danger" *ngIf="hasError('socialMediaGroup ')">
+                     Select Any Social Media Group is required
+                    </span> -->
+                  </div>
+                  <!-- Post Image Upload -->
+                  <!-- <div class="col-md-4">
+                    <label class="form-label">Post Image</label>
+                    <input type="file" class="form-control" (change)="onImageUpload($event, '')"
+                      accept="image/jpeg, image/png, image/jpg" multiple /> -->
+
+                  <!-- Display each selected image and allow users to view it in a new tab -->
+                  <!-- <div *ngIf="imagePreviews?.length > 0">
+                      <a href="javascript:void(0);" (click)="openAllImagesInTabs()">View Images</a>
+                      <a href="javascript:void(0);" class="text-danger ms-2 mx-2" (click)="deleteImage()">Delete
+                        Images</a>
+                    </div> -->
+
+                  <!-- View + Delete for update mode and image not newly selected !-->
+                  <!-- <div *ngIf="isUpdate && !isImageSelect && selectedImage !== ''">
+                      <a href="javascript:void(0);" (click)="checkAndOpenImage(selectedImage)">View Image</a>
+                      <a href="javascript:void(0);" class="text-danger ms-2 mx-2" (click)="deleteImage('')">Delete
+                        Images</a>
+                    </div> -->
+
+                  <!-- View + Delete for create mode with previously set image -->
+                  <!-- <div *ngIf="!isUpdate && isImageSelect && imagePreviews?.length > 0"> -->
+                  <!-- <a [href]="image" target="_blank">View Image</a> -->
+                  <!-- <a href="javascript:void(0);" (click)="openAllImagesInTabs('')">View Images</a>
+                      <a href="javascript:void(0);" class="text-danger ms-2 mx-2" (click)="deleteImage('')">Delete
+                        Images</a>
+                    </div> -->
+
+                  <!-- View + Delete for update mode with previously set image -->
+                  <!-- <div *ngIf="isUpdate && isImageSelect && imagePreviews?.length > 0"> -->
+                  <!-- <a [href]="image" target="_blank">View Image</a> -->
+                  <!-- <a href="javascript:void(0);" (click)="openAllImagesInTabs('')">View Images</a>
+                      <a href="javascript:void(0);" class="text-danger ms-2 mx-2" (click)="deleteImage('')">Delete
+                        Images</a>
+                    </div> -->
+
+                  <!-- Edge case: no image -->
+                  <!-- <a *ngIf="selectedImage === '' && selectedImage == null" href="javascript:void(0);"
+                      (click)="imageUnavailable()"></a> -->
+
+                  <!-- <div class="text-danger"
+                      *ngIf="isImageRequired && !isImageSelect && !isImageAlreadyPresent() && !hasValidImageUrl">
+                      Post image is required for Facebook or Instagram
+                    </div> -->
+                  <!-- </div> -->
+
+
+                  <!-- Instruction -->
+                  <div class="col-md-12">
+                    <label class="form-label">Instructions:</label>
+                    <textarea class="form-control" formControlName="instructions"
+                      placeholder="Add specific instructions..."></textarea>
+                    <!-- <span class="text-danger" *ngIf="hasError('instructions')">
+                      Instructions is required
+                    </span> -->
+                  </div>
+
+                  <div class="col-md-12">
+                    <button type="button" class="btn btn-primary btn-sm " (click)="genratePost()">Generate
+                      Content</button>
+                  </div>
+                  <!-- <div class="col-md-12">
+                    <button type="button" class="btn btn-primary btn-sm mx-2 " (click)="genratePost()">{{ isGenrate
+                      == true? "Re-Generate Content":"Generate Content"}}</button>
+                  </div> -->
+
+                  <!-- Platform-Specific Content and Media Fields in Tabs -->
+                  <div class="col-md-12">
+                    <h5 class="card-title">Social Media Content</h5>
+
+                    <!-- Tab Navigation -->
+                    <ul class="nav nav-tabs" id="contentTabs" role="tablist">
+                      <li class="nav-item" role="presentation">
+                        <button class="nav-link active" (click)="selectTab('facebook')"
+                          [ngClass]="{ active: selectedTab() === 'facebook' }" id="facebook-tab" data-bs-toggle="tab"
+                          data-bs-target="#facebook-content" type="button" role="tab" aria-controls="facebook-content"
+                          aria-selected="true">
+                          <i class="bi bi-facebook"></i> Facebook
+                        </button>
+                      </li>
+                      <li class="nav-item" role="presentation">
+                        <button class="nav-link" (click)="selectTab('instagram')"
+                          [ngClass]="{ active: selectedTab() === 'instagram' }" id="instagram-tab" data-bs-toggle="tab"
+                          data-bs-target="#instagram-content" type="button" role="tab" aria-controls="instagram-content"
+                          aria-selected="false">
+                          <i class="bi bi-instagram"></i> Instagram
+                        </button>
+                      </li>
+                      <li class="nav-item" role="presentation">
+                        <button class="nav-link" (click)="selectTab('twitter')"
+                          [ngClass]="{ active: selectedTab() === 'twitter' }" id="twitter-tab" data-bs-toggle="tab"
+                          data-bs-target="#twitter-content" type="button" role="tab" aria-controls="twitter-content"
+                          aria-selected="false">
+                          <i class="bi bi-twitter"></i> Twitter
+                        </button>
+                      </li>
+                      <li class="nav-item" role="presentation">
+                        <button class="nav-link" (click)="selectTab('linkedin')"
+                          [ngClass]="{ active: selectedTab() === 'linkedin' }" id="linkedin-tab" data-bs-toggle="tab"
+                          data-bs-target="#linkedin-content" type="button" role="tab" aria-controls="linkedin-content"
+                          aria-selected="false">
+                          <i class="bi bi-linkedin"></i> LinkedIn
+                        </button>
+                      </li>
+                    </ul>
+
+                    <!-- Tab Content -->
+                    <div class="tab-content p-3 border border-top-0 rounded-bottom" id="contentTabContent">
+                      <!-- Facebook Content -->
+                      <div *ngIf="selectedTab() === 'facebook'" class="tab-pane show active" id="facebook-content"
+                        role="tabpanel" aria-labelledby="facebook-tab">
+                        <div class="col-md-12">
+                          <label class="form-label">Facebook Content</label>
+                          <!-- <button type="button" class="btn btn-primary btn-sm mx-2 mb-2">Generate</button> -->
+                          <quill-editor formControlName="facebookContent" [modules]="editorModules"></quill-editor>
+                          <!-- Media Fields -->
+                          <div class="row mt-3">
+                            <div class="col-md-6">
+                              <label class="form-label">Image URL</label>
+                              <input type="url" class="form-control" formControlName="facebook_image_url"
+                                placeholder="Enter Image Public Url Sprated By (,)"
+                                [required]="isImageRequired && !isImageSelect && !hasValidImageUrl" />
+                              <div *ngIf="postForm.get('facebook_image_url')?.hasError('maxImages')">
+                                <span class="text-danger">
+                                  You can only add up to 5 image URLs.
+                                </span>
+                              </div>
+                              <div class="text-danger"
+                                *ngIf="isImageRequired && !isImageSelect && !isImageAlreadyPresent() && !hasValidImageUrl ">
+                                Post image is required for Facebook or Instagram
+                              </div>
+                            </div>
+                            <div class="col-md-6">
+                              <label class="form-label">Upload Image</label>
+                              <input type="file" class="form-control" accept="image/*" #facebookFileInput
+                              formControlName="facebook_image_upload"
+                                (change)="onImageUpload($event, 'facebook')" [required]="isImageRequired" multiple />
+
+                              <div *ngIf="isUpdate && !isImageSelect && facebookImageUrl !== ''">
+                                <a href="javascript:void(0);" (click)="checkAndOpenImage(facebookImageUrl)">View
+                                  Image</a>
+                                <a href="javascript:void(0);" class="text-danger ms-2 mx-2"
+                                  (click)="deleteImage('facebook')">Delete
+                                  Images</a>
+                              </div>
+
+                              <!-- View + Delete for create mode with previously set image -->
+                              <div *ngIf="!isUpdate && isImageSelect && imageFacebookPreviews?.length > 0">
+                                <!-- <a [href]="image" target="_blank">View Image</a> -->
+                                <a href="javascript:void(0);" (click)="openAllImagesInTabs('facebook')">View Images</a>
+                                <a href="javascript:void(0);" class="text-danger ms-2 mx-2"
+                                  (click)="deleteImage('facebook')">Delete
+                                  Images</a>
+                              </div>
+
+                              <!-- View + Delete for update mode with previously set image -->
+                              <div *ngIf="isUpdate && isImageSelect && imageFacebookPreviews?.length > 0">
+                                <!-- <a [href]="image" target="_blank">View Image</a> -->
+                                <a href="javascript:void(0);" (click)="openAllImagesInTabs('facebook')">View Images</a>
+                                <a href="javascript:void(0);" class="text-danger ms-2 mx-2"
+                                  (click)="deleteImage('facebook')">Delete
+                                  Images</a>
+                              </div>
+
+                              <!-- Edge case: no image -->
+                              <a *ngIf="selectedImage === '' && selectedImage == null" href="javascript:void(0);"
+                                (click)="imageUnavailable()"></a>
+
+                              <div class="text-danger"
+                                *ngIf="isImageRequired && !isImageSelect && !isImageAlreadyPresent() && !hasValidImageUrl">
+                                Post image is required for Facebook or Instagram
+                              </div>
+                            </div>
+                            <div class="col-md-6 mt-3">
+                              <label class="form-label">Video URL</label>
+                              <input type="url" class="form-control" placeholder="Enter video URL"
+                                formControlName="facebook_video_url" />
+                            </div>
+                            <!-- <div class="col-md-6">
+                              <label class="form-label mt-2">Upload Video</label>
+                              <input type="file" class="form-control" accept="video/*" />
+                            </div> -->
+                            <!-- <div class="col-md-6">
+                              <label class="form-label mt-2">Document URL</label>
+                              <input type="url" class="form-control" placeholder="Enter document URL" />
+                            </div>
+                            <div class="col-md-6">
+                              <label class="form-label mt-2">Upload Document</label>
+                              <input type="file" class="form-control" accept=".pdf,.doc,.docx" />
+                            </div> -->
+                          </div>
+                        </div>
+                      </div>
+
+                      <!-- Instagram Content -->
+                      <div *ngIf="selectedTab() === 'instagram'" class="tab-pane show active" id="instagram-content"
+                        role="tabpanel" aria-labelledby="instagram-tab">
+                        <div class="col-md-12">
+                          <label class="form-label">Instagram Content</label>
+                          <!-- <button type="button" class="btn btn-primary btn-sm mx-2 mb-2">Generate</button> -->
+                          <quill-editor formControlName="instagramContent" [modules]="editorModules"></quill-editor>
+                          <!-- Media Fields -->
+                          <div class="row mt-3">
+                            <div class="col-md-6">
+                              <label class="form-label">Image URL</label>
+                              <input type="url" class="form-control" formControlName="instagram_image_url"
+                                placeholder="Enter Image Public Url Sprated By (,)"
+                                [required]="isImageRequired && !isImageSelect && !hasValidImageUrl" />
+                              <div *ngIf="postForm.get('instagram_image_url')?.hasError('maxImages')">
+                                <span class="text-danger">
+                                  You can only add up to 5 image URLs.
+                                </span>
+                              </div>
+                              <div class="text-danger"
+                                *ngIf="isImageRequired && !isImageSelect && !isImageAlreadyPresent() && !hasValidImageUrl ">
+                                Post image is required for Facebook or Instagram
+                              </div>
+                            </div>
+                            <div class="col-md-6">
+                              <label class="form-label">Upload Image</label>
+                              <input type="file" class="form-control" accept="image/*" #instagramFileInput
+                                formControlName="instagram_image_upload"
+                                (change)="onImageUpload($event, 'instagram')" [required]="isImageRequired" multiple />
+                              <div *ngIf="isUpdate && !isImageSelect && instagramImageUrl !== ''">
+                                <a href="javascript:void(0);" (click)="checkAndOpenImage(instagramImageUrl)">View
+                                  Image</a>
+                                <a href="javascript:void(0);" class="text-danger ms-2 mx-2"
+                                  (click)="deleteImage('instagram')">Delete
+                                  Images</a>
+                              </div>
+
+                              <!-- View + Delete for create mode with previously set image -->
+                              <div *ngIf="!isUpdate && isImageSelect && imageInstagramPreviews?.length > 0">
+                                <!-- <a [href]="image" target="_blank">View Image</a> -->
+                                <a href="javascript:void(0);" (click)="openAllImagesInTabs('instagram')">View Images</a>
+                                <a href="javascript:void(0);" class="text-danger ms-2 mx-2"
+                                  (click)="deleteImage('instagram')">Delete
+                                  Images</a>
+                              </div>
+
+                              <!-- View + Delete for update mode with previously set image -->
+                              <div *ngIf="isUpdate && isImageSelect && imageInstagramPreviews?.length > 0">
+                                <!-- <a [href]="image" target="_blank">View Image</a> -->
+                                <a href="javascript:void(0);" (click)="openAllImagesInTabs('instagram')">View Images</a>
+                                <a href="javascript:void(0);" class="text-danger ms-2 mx-2"
+                                  (click)="deleteImage('instagram')">Delete
+                                  Images</a>
+                              </div>
+
+                              <!-- Edge case: no image -->
+                              <a *ngIf="selectedImage === '' && selectedImage == null" href="javascript:void(0);"
+                                (click)="imageUnavailable()"></a>
+
+                              <div class="text-danger"
+                                *ngIf="isImageRequired && !isImageSelect && !isImageAlreadyPresent() && !hasValidImageUrl">
+                                Post image is required for Facebook or Instagram
+                              </div>
+                            </div>
+                            <div class="col-md-6 mt-3">
+                              <label class="form-label">Video URL</label>
+                              <input type="url" class="form-control" placeholder="Enter video URL"
+                                formControlName="instagram_video_url" />
+                            </div>
+                            <!-- <div class="col-md-6">
+                              <label class="form-label">Upload Video</label>
+                              <input type="file" class="form-control" accept="video/*" />
+                            </div> -->
+                            <!-- <div class="col-md-6">
+                              <label class="form-label">Document URL</label>
+                              <input type="url" class="form-control" placeholder="Enter document URL" />
+                            </div>
+                            <div class="col-md-6">
+                              <label class="form-label">Upload Document</label>
+                              <input type="file" class="form-control" accept=".pdf,.doc,.docx" />
+                            </div> -->
+                          </div>
+                        </div>
+                      </div>
+
+                      <!-- Twitter Content -->
+                      <div *ngIf="selectedTab() === 'twitter'" class="tab-pane show active" id="twitter-content"
+                        role="tabpanel" aria-labelledby="twitter-tab">
+                        <div class="col-md-12">
+                          <label class="form-label">Twitter Content</label>
+                          <!-- <button type="button" class="btn btn-primary btn-sm mx-2 mb-2">Generate</button> -->
+                          <quill-editor formControlName="twitterContent" [modules]="editorModules"></quill-editor>
+                          <!-- Media Fields -->
+                          <div class="row mt-3">
+                            <div class="col-md-6">
+                              <label class="form-label">Image URL</label>
+                              <input type="url" class="form-control" formControlName="twitter_image_url"
+                                placeholder="Enter Image Public Url Sprated By (,)" />
+                            </div>
+                            <div class="col-md-6">
+                              <label class="form-label">Upload Image</label>
+                              <input type="file" class="form-control" accept="image/*" #twitterFileInput 
+                                formControlName="twitter_image_upload"
+                                (change)="onImageUpload($event, 'twitter')" multiple />
+
+                              <div *ngIf="isUpdate && !isImageSelect && twitterImageUrl !== ''">
+                                <a href="javascript:void(0);" (click)="checkAndOpenImage(twitterImageUrl)">View
+                                  Image</a>
+                                <a href="javascript:void(0);" class="text-danger ms-2 mx-2"
+                                  (click)="deleteImage('twitter')">Delete
+                                  Images</a>
+                              </div>
+
+                              <!-- View + Delete for create mode with previously set image -->
+                              <div *ngIf="!isUpdate && isImageSelect && imageTwitterPreviews?.length > 0">
+                                <!-- <a [href]="image" target="_blank">View Image</a> -->
+                                <a href="javascript:void(0);" (click)="openAllImagesInTabs('twitter')">View Images</a>
+                                <a href="javascript:void(0);" class="text-danger ms-2 mx-2"
+                                  (click)="deleteImage('twitter')">Delete
+                                  Images</a>
+                              </div>
+
+                              <!-- View + Delete for update mode with previously set image -->
+                              <div *ngIf="isUpdate && isImageSelect && imageTwitterPreviews?.length > 0">
+                                <!-- <a [href]="image" target="_blank">View Image</a> -->
+                                <a href="javascript:void(0);" (click)="openAllImagesInTabs('twitter')">View Images</a>
+                                <a href="javascript:void(0);" class="text-danger ms-2 mx-2"
+                                  (click)="deleteImage('twitter')">Delete
+                                  Images</a>
+                              </div>
+
+                              <!-- Edge case: no image -->
+                              <a *ngIf="selectedImage === '' && selectedImage == null" href="javascript:void(0);"
+                                (click)="imageUnavailable()"></a>
+                            </div>
+                            <div class="col-md-6 mt-3">
+                              <label class="form-label">Video URL</label>
+                              <input type="url" class="form-control" placeholder="Enter video URL"
+                                formControlName="twitter_video_url" />
+                            </div>
+                            <!-- <div class="col-md-6">
+                              <label class="form-label">Upload Video</label>
+                              <input type="file" class="form-control" accept="video/*" />
+                            </div> -->
+                            <!-- <div class="col-md-6">
+                              <label class="form-label">Document URL</label>
+                              <input type="url" class="form-control" placeholder="Enter document URL" />
+                            </div>
+                            <div class="col-md-6">
+                              <label class="form-label">Upload Document</label>
+                              <input type="file" class="form-control" accept=".pdf,.doc,.docx" />
+                            </div>
+                          </div> -->
+                          </div>
+                        </div>
+                      </div>
+
+                      <!-- LinkedIn Content -->
+                      <div *ngIf="selectedTab() === 'linkedin'" class="tab-pane show active" id="linkedin-content"
+                        role="tabpanel" aria-labelledby="linkedin-tab">
+                        <div class="col-md-12">
+                          <label class="form-label">LinkedIn Content</label>
+                          <!-- <button type="button" class="btn btn-primary btn-sm mx-2 mb-2">Generate</button> -->
+                          <quill-editor formControlName="linkedinContent" [modules]="editorModules"></quill-editor>
+                          <!-- Media Fields -->
+                          <div class="row mt-3">
+                            <div class="col-md-6">
+                              <label class="form-label">Image URL</label>
+                              <input type="url" class="form-control" formControlName="linkedin_image_url"
+                                placeholder="Enter Image Public Url Sprated By (,)" />
+                            </div>
+                            <div class="col-md-6">
+                              <label class="form-label">Upload Image</label>
+                              <input type="file" class="form-control" accept="image/*" #linkedinFileInput 
+                              formControlName="linkedin_image_upload"
+                                (change)="onImageUpload($event, 'linkedin')" multiple />
+
+                              <div *ngIf="isUpdate && !isImageSelect && linkedinImageUrl !== ''">
+                                <a href="javascript:void(0);" (click)="checkAndOpenImage(linkedinImageUrl)">View
+                                  Image</a>
+                                <a href="javascript:void(0);" class="text-danger ms-2 mx-2"
+                                  (click)="deleteImage('linkedin')">Delete
+                                  Images</a>
+                              </div>
+
+                              <!-- View + Delete for create mode with previously set image -->
+                              <div *ngIf="!isUpdate && isImageSelect && imageLinkedinPreviews?.length > 0">
+                                <!-- <a [href]="image" target="_blank">View Image</a> -->
+                                <a href="javascript:void(0);" (click)="openAllImagesInTabs('linkedin')">View Images</a>
+                                <a href="javascript:void(0);" class="text-danger ms-2 mx-2"
+                                  (click)="deleteImage('linkedin')">Delete
+                                  Images</a>
+                              </div>
+
+                              <!-- View + Delete for update mode with previously set image -->
+                              <div *ngIf="isUpdate && isImageSelect && imageLinkedinPreviews?.length > 0">
+                                <!-- <a [href]="image" target="_blank">View Image</a> -->
+                                <a href="javascript:void(0);" (click)="openAllImagesInTabs('linkedin')">View Images</a>
+                                <a href="javascript:void(0);" class="text-danger ms-2 mx-2"
+                                  (click)="deleteImage('linkedin')">Delete
+                                  Images</a>
+                              </div>
+
+                              <!-- Edge case: no image -->
+                              <a *ngIf="selectedImage === '' && selectedImage == null" href="javascript:void(0);"
+                                (click)="imageUnavailable()"></a>
+
+                            </div>
+                            <div class="col-md-6 mt-3">
+                              <label class="form-label">Video URL</label>
+                              <input type="url" class="form-control" placeholder="Enter video URL"
+                                formControlName="linkedin_video_url" />
+                            </div>
+                            <!-- <div class="col-md-6">
+                              <label class="form-label">Upload Video</label>
+                              <input type="file" class="form-control" accept="video/*" />
+                            </div> -->
+                            <!-- <div class="col-md-6">
+                              <label class="form-label">Document URL</label>
+                              <input type="url" class="form-control" placeholder="Enter document URL" />
+                            </div> -->
+                            <div class="col-md-6 mt-3">
+                              <label class="form-label">Upload Document</label>
+                              <input type="file" (change)="onFileLinkDocChange($event)" class="form-control" formControlName="linkedin_docs"
+                                accept=".pdf,.doc,.docx" />
+
+                              <!-- View + Delete for create mode with previously set image -->
+                              <!-- <div *ngIf="linkedinDocPreview !== '' "> -->
+                              <!-- <a [href]="image" target="_blank">View Image</a> -->
+                              <!-- <a href="javascript:void(0);" (click)="toggleFullScreen()">View Docs</a>
+                                <a href="javascript:void(0);" class="text-danger ms-2 mx-2">Delete -->
+                              <!-- Docs</a>
+                              </div> -->
+
+                              <div *ngIf="linkedinDocPreview !== ''">
+                                <a href="javascript:void(0);" (click)="toggleFullScreen()">View Docs</a>
+                                <a href="javascript:void(0);" class="text-danger ms-2 mx-2"
+                                  (click)="deleteLinkedinDoc()">Delete Docs</a>
+                              </div>
+
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+
+                  <!-- Post Content -->
+                  <!-- <div class="col-md-12">
+                    <label class="form-label">Post Content</label>
+                    <button type="button" class="btn btn-primary btn-sm mx-2 mb-2" (click)="genratePost()">{{ isGenrate
+                      == true? "Re-Generate":"Generate"}}</button>
+
+                    <quill-editor formControlName="content" [modules]="editorModules"></quill-editor>
+                    <span class="text-danger" *ngIf="hasError('content')">
+                      Post Content is required
+                    </span>
+                  </div> -->
+
+
+                  <!-- Buttons -->
+                  <div class="d-grid gap-2 mt-4 d-md-flex justify-content-md-end">
+                    <button class="btn btn-secondary btn-sm" type="button" [hidden]="postData?.post_status == 'Posted'"
+                      (click)="createInstantPost()">Instant Post</button>
+                    <button class="btn btn-primary btn-sm" type="button" (click)="saveDraft()"
+                      [hidden]="postData?.post_status == 'Posted'">Save Draft</button>
+                    <button class="btn btn-secondary btn-sm" type="button" (click)="schedulePost()"
+                      [hidden]="postData?.post_status == 'Posted'">Schedule Post</button>
+                    <button class="btn btn-warning btn-sm" type="button" *ngIf="isUpdate" (click)="updatePostById()"
+                      [hidden]="postData?.post_status == 'Posted'">Update
+                      Post</button>
+                    <button class="btn btn-primary btn-sm" type="button" [hidden]="postData?.post_status !== 'Posted'"
+                      (click)="saveAsDefaultPost()">Save Post</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+
+
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- post review -->
+
+  <!-- Post Preview -->
+  <div
+    *ngIf="postForm?.value?.facebookContent || postForm?.value?.instagramContent || postForm?.value?.twitterContent || postForm?.value?.linkedinContent || postForm?.value?.facebook_image_url || postForm?.value?.facebook_video_url || postPreview"
+    class="col-md-12 mt-4">
+    <div class="card">
+      <div class="card-body">
+        <h5 class="card-title">Post Preview</h5>
+
+        <ul class="nav nav-tabs" id="previewTabs" role="tablist">
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" [ngClass]="{ active: selectedTab() === 'facebook' }"
+              (click)="selectTab('facebook')" id="facebook-tab" data-bs-toggle="tab" data-bs-target="#facebook-preview"
+              type="button" role="tab" aria-controls="facebook-preview" aria-selected="true">
+              <i class="bi bi-facebook"></i> Facebook
+            </button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" [ngClass]="{ active: selectedTab() === 'instagram' }"
+              (click)="selectTab('instagram')" id="instagram-tab" data-bs-toggle="tab"
+              data-bs-target="#instagram-preview" type="button" role="tab" aria-controls="instagram-preview"
+              aria-selected="false">
+              <i class="bi bi-instagram"></i> Instagram
+            </button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" [ngClass]="{ active: selectedTab() === 'twitter' }" (click)="selectTab('twitter')"
+              id="twitter-tab" data-bs-toggle="tab" data-bs-target="#twitter-preview" type="button" role="tab"
+              aria-controls="twitter-preview" aria-selected="false">
+              <i class="bi bi-twitter"></i> Twitter
+            </button>
+          </li>
+          <li class="nav-item" role="presentation">
+            <button class="nav-link" [ngClass]="{ active: selectedTab() === 'linkedin' }"
+              (click)="selectTab('linkedin')" id="linkedin-tab" data-bs-toggle="tab" data-bs-target="#linkedin-preview"
+              type="button" role="tab" aria-controls="linkedin-preview" aria-selected="false">
+              <i class="bi bi-linkedin"></i> LinkedIn
+            </button>
+          </li>
+        </ul>
+
+        <div class="tab-content p-3 border border-top-0 rounded-bottom" id="previewTabContent">
+          <!-- Facebook Preview -->
+          <div *ngIf="selectedTab() === 'facebook'" class="tab-pane show active" id="facebook-preview" role="tabpanel"
+            aria-labelledby="facebook-tab">
+            <div class="social-preview facebook-preview">
+              <div class="preview-header">
+                <div class="profile-img">
+                  <img src="https://code4x.dev/wp-content/uploads/2024/01/cropped-Image20240129180644-180x180.png" alt="Profile" class="rounded-circle" width="40">
+                </div>
+                <div class="profile-info">
+                  <div class="profile-name">Your Company Name</div>
+                  <div class="post-time">Just now · <i class="bi bi-globe"></i></div>
+                </div>
+                <div class="ms-auto">
+                  <i class="bi bi-three-dots"></i>
+                </div>
+              </div>
+              <div class="preview-content" [innerHTML]="processQuillContent(postForm.get('facebookContent')?.value)">
+              </div>
+
+              <!-- Facebook Video Preview -->
+              <div *ngIf="facebookVideoPreview; else facebookImageBlock">
+                <video width="100%" height="auto" [attr.src]="facebookVideoPreview" autoplay muted playsinline loop
+                  controls>
+                  Your browser does not support the video tag.
+                </video>
+              </div>
+
+              <!-- Facebook Image Preview -->
+              <ng-template #facebookImageBlock>
+                <div *ngIf="allFacebookImages.length > 0">
+                  <div *ngIf="allFacebookImages.length === 1" class="single-image">
+                    <img [src]="allFacebookImages[0]" alt="Image" class="img-fluid"
+                      (click)="openImagePopup(allFacebookImages[0], 'facebook')" />
+                  </div>
+
+                  <div *ngIf="allFacebookImages.length > 1"
+                    [ngClass]="'images-count-' + (allFacebookImages.length > 5 ? 5 : allFacebookImages.length)">
+                    <ng-container *ngFor="let imgSrc of allFacebookImages.slice(0, 5); let i = index">
+                      <div class="image-item" (click)="openImagePopup(imgSrc, 'facebook')">
+                        <img [src]="imgSrc" alt="Image" />
+                        <div *ngIf="i === 4 && allFacebookImages.length > 5" class="overlay">
+                          +{{ allFacebookImages.length - 5 }}
+                        </div>
+                      </div>
+                    </ng-container>
+                  </div>
+                </div>
+              </ng-template>
+
+
+              <div class="preview-stats">
+                <div class="reactions">
+                  <span><i class="bi bi-hand-thumbs-up-fill text-primary"></i> <i
+                      class="bi bi-heart-fill text-danger"></i> 0</span>
+                  <span class="float-end">0 comments · 0 shares</span>
+                </div>
+              </div>
+              <div class="preview-actions">
+                <div class="action-buttons">
+                  <button class="btn btn-sm"><i class="bi bi-hand-thumbs-up"></i> Like</button>
+                  <button class="btn btn-sm"><i class="bi bi-chat-left"></i> Comment</button>
+                  <button class="btn btn-sm"><i class="bi bi-share"></i> Share</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Instagram Preview -->
+          <div *ngIf="selectedTab() === 'instagram'" class="tab-pane show active" id="instagram-preview" role="tabpanel"
+            aria-labelledby="instagram-tab">
+            <div class="social-preview instagram-preview">
+              <div class="preview-header">
+                <div class="profile-img">
+                  <img src="https://code4x.dev/wp-content/uploads/2024/01/cropped-Image20240129180644-180x180.png" alt="Profile" class="rounded-circle" width="32">
+                </div>
+                <div class="profile-name">your_company</div>
+                <div class="ms-auto">
+                  <i class="bi bi-three-dots"></i>
+                </div>
+              </div>
+              <!-- Show video if present -->
+              <div *ngIf="instagramVideoPreview; else instagramMedia">
+                <video width="100%" height="auto" [attr.src]="instagramVideoPreview" autoplay muted playsinline loop
+                  controls>
+                  Your browser does not support the video tag.
+                </video>
+              </div>
+
+              <!-- Show images if no video -->
+              <ng-template #instagramMedia>
+                <div *ngIf="allInstagramImages.length > 0">
+                  <!-- Single image view -->
+                  <div *ngIf="allInstagramImages.length === 1; else carouselView" class="single-image">
+                    <img [src]="allInstagramImages[0]" alt="Selected Image" class="img-fluid"
+                      (click)="openImagePopup(allInstagramImages[0], 'instagram')" />
+                  </div>
+
+                  <!-- Carousel view -->
+                  <ng-template #carouselView>
+                    <div class="carousel-wrapper">
+                      <div class="carousel-image mt-2">
+                        <img [src]="allInstagramImages[currentImageIndex]" alt="Image" />
+                        <button class="nav-button prev" (click)="prevImage()"
+                          [hidden]="currentImageIndex === 0">&#10094;</button>
+                        <button class="nav-button next" (click)="nextImage()"
+                          [hidden]="currentImageIndex === allInstagramImages.length - 1">
+                          &#10095;
+                        </button>
+                      </div>
+                      <div class="carousel-dots">
+                        <span *ngFor="let image of allInstagramImages; let i = index"
+                          [class.active]="i === currentImageIndex" class="dot"></span>
+                      </div>
+                    </div>
+                  </ng-template>
+                </div>
+              </ng-template>
+
+
+              <div class="preview-actions">
+                <div class="action-icons mb-2">
+                  <i class="bi bi-heart"></i>
+                  <i class="bi bi-chat"></i>
+                  <i class="bi bi-send"></i>
+                  <span class="float-end"><i class="bi bi-bookmark"></i></span>
+                </div>
+                <div class="likes mb-1">0 likes</div>
+              </div>
+              <div class="preview-caption" [innerHTML]="processQuillContent(postForm.get('instagramContent')?.value)">
+                <span class="profile-name">your_company</span>
+                <div class="view-comments text-muted">View all 0 comments</div>
+                <div class="post-time text-muted">JUST NOW</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Twitter/X Preview -->
+          <div *ngIf="selectedTab() === 'twitter'" class="tab-pane show active" id="twitter-preview" role="tabpanel"
+            aria-labelledby="twitter-tab">
+            <div class="social-preview twitter-preview">
+              <div class="preview-header">
+                <div class="profile-img">
+                  <img src="https://code4x.dev/wp-content/uploads/2024/01/cropped-Image20240129180644-180x180.png" alt="Profile" class="rounded-circle" width="48">
+                </div>
+                <div class="profile-info">
+                  <div class="profile-name">Your Company <span class="text-muted handle">&#64;yourcompany</span></div>
+                </div>
+                <div class="ms-auto">
+                  <i class="bi bi-three-dots"></i>
+                </div>
+              </div>
+              <div class="preview-content" [innerHTML]="processQuillContent(postForm.get('twitterContent')?.value)">
+              </div>
+              <!-- Twitter Video Preview -->
+              <div *ngIf="twitterVideoPreview; else twitterImageSection">
+                <video width="100%" height="auto" [attr.src]="twitterVideoPreview" autoplay muted playsinline loop
+                  controls>
+                  Your browser does not support the video tag.
+                </video>
+              </div>
+
+              <!-- Twitter Image Section -->
+              <ng-template #twitterImageSection>
+                <div *ngIf="allTwitterImages.length > 0" class="image-container">
+                  <!-- One image -->
+                  <div *ngIf="allTwitterImages.length === 1" class="single-image">
+                    <img [src]="allTwitterImages[0]" alt="Selected Image" class="img-fluid"
+                      (click)="openImagePopup(allTwitterImages[0], 'twitter')" />
+                  </div>
+
+                  <!-- Two images -->
+                  <div *ngIf="allTwitterImages.length === 2" class="image-grid-two">
+                    <img *ngFor="let img of allTwitterImages" [src]="img" alt="Selected Image" class="img-fluid"
+                      (click)="openImagePopup(img, 'twitter')" />
+                  </div>
+
+                  <!-- Three images -->
+                  <div *ngIf="allTwitterImages.length === 3" class="image-grid-three">
+                    <div class="left">
+                      <img [src]="allTwitterImages[0]" alt="Image 1"
+                        (click)="openImagePopup(allTwitterImages[0], 'twitter')" />
+                    </div>
+                    <div class="right">
+                      <img [src]="allTwitterImages[1]" alt="Image 2"
+                        (click)="openImagePopup(allTwitterImages[1], 'twitter')" />
+                      <img [src]="allTwitterImages[2]" alt="Image 3"
+                        (click)="openImagePopup(allTwitterImages[2], 'twitter')" />
+                    </div>
+                  </div>
+
+                  <!-- Four or more images -->
+                  <div *ngIf="allTwitterImages.length >= 4" class="image-grid-four">
+                    <div *ngFor="let img of allTwitterImages.slice(0, 4)" class="image-cell">
+                      <img [src]="img" alt="Grid Image" (click)="openImagePopup(img, 'twitter')" />
+                    </div>
+                  </div>
+                </div>
+              </ng-template>
+
+
+              <div class="post-time text-muted mb-2">
+                <i class="bi bi-clock"></i> 12:00 PM · Apr 23, 2025
+              </div>
+              <div class="preview-actions">
+                <div class="action-buttons">
+                  <button class="btn btn-link p-0 text-muted"><i class="bi bi-chat"></i> <span>0</span></button>
+                  <button class="btn btn-link p-0 text-muted"><i class="bi bi-repeat"></i> <span>0</span></button>
+                  <button class="btn btn-link p-0 text-muted"><i class="bi bi-heart"></i> <span>0</span></button>
+                  <button class="btn btn-link p-0 text-muted"><i class="bi bi-bookmark"></i></button>
+                  <button class="btn btn-link p-0 text-muted"><i class="bi bi-upload"></i></button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- LinkedIn Preview -->
+          <div *ngIf="selectedTab() === 'linkedin'" class="tab-pane show active" id="linkedin-preview" role="tabpanel"
+            aria-labelledby="linkedin-tab">
+            <div class="social-preview linkedin-preview">
+              <div class="preview-header">
+                <div class="profile-img">
+                  <img src="https://code4x.dev/wp-content/uploads/2024/01/cropped-Image20240129180644-180x180.png" alt="Profile" class="rounded-circle" width="48">
+                </div>
+                <div class="profile-info">
+                  <div class="profile-name">Your Company</div>
+                  <div class="company-info">Company · Just now</div>
+                </div>
+                <div class="ms-auto">
+                  <i class="bi bi-three-dots"></i>
+                </div>
+              </div>
+              <div class="preview-content" [innerHTML]="processQuillContent(postForm.get('linkedinContent')?.value)">
+              </div>
+              <!-- LinkedIn Video Preview -->
+              <div *ngIf="linkedinVideoPreview; else linkedinImageSection">
+                <video width="100%" height="auto" [attr.src]="linkedinVideoPreview" autoplay muted playsinline loop
+                  controls>
+                  Your browser does not support the video tag.
+                </video>
+              </div>
+
+              <!-- LinkedIn Image Section -->
+              <ng-template #linkedinImageSection>
+                <div *ngIf="allLinkedinImages.length > 0 && !linkedinDocPreview && !linkedinVideoPreview" class="custom-gallery link">
+                  <!-- Top Image -->
+                  <div class="top-image" (click)="openImagePopup(allLinkedinImages[0], 'linkedin')">
+                    <img [src]="allLinkedinImages[0]" alt="Top Image" />
+                  </div>
+
+                  <!-- Bottom 3 Images -->
+                  <div class="bottom-images">
+                    <ng-container *ngFor="let imgSrc of allLinkedinImages.slice(0, 2); let i = index">
+                      <div class="image-item" (click)="openImagePopup(imgSrc, 'linkedin')">
+                        <img [src]="imgSrc" alt="Image" />
+                      </div>
+                    </ng-container>
+
+                    <!-- Last image with overlay if more than 4 -->
+                    <div *ngIf="allLinkedinImages.length > 4" class="image-item overlay-container"
+                      (click)="openImagePopup(allLinkedinImages[4], 'linkedin')">
+                      <img [src]="allLinkedinImages[4]" alt="Image" />
+                      <div class="overlay">+{{ allLinkedinImages.length - 4 }}</div>
+                    </div>
+                  </div>
+                </div>
+              </ng-template>
+
+
+              <!-- Document Preview Section -->
+              <!-- <div *ngIf="linkedinDocPreview"> -->
+              <!-- <div class="doc-preview"> -->
+              <!-- PDF Preview (using iframe) -->
+              <!-- <iframe [src]="getSanitizedUrl(linkedinDocPreview)" width="100%"
+                    height="500px" frameborder="0"></iframe> -->
+
+              <!-- Other document types (e.g., Word, PPT, etc.) can be handled differently -->
+              <!-- <div class="generic-doc-preview">
+                    <p>Document preview not available. You can download it <a [href]="linkedinDocPreview"
+                        target="_blank">here</a>.</p>
+                  </div> -->
+
+              <!-- </div> -->
+              <div class="linkedin-pdf-preview" *ngIf="renderedCanvases.length">
+                <div id="pdf-preview" class="pdf-page"></div>
+
+                <div class="controls">
+                  <button (click)="prevPage()" [disabled]="currentPage === 0">‹</button>
+                  <!-- <span>{{ currentPage + 1 }} / {{ renderedCanvases.length }}</span> -->
+                  <button (click)="nextPage()" [disabled]="currentPage === renderedCanvases.length - 1">›</button>
+                </div>
+
+                <!-- Bottom Slider Controls -->
+                <div class="slider-controls">
+                  <span>{{ currentPage + 1 }} / {{ renderedCanvases.length }}</span>
+
+                  <input type="range" min="0" [max]="renderedCanvases.length - 1" [(ngModel)]="currentPage"
+                    (change)="showPage(currentPage)" />
+
+                  <button class="fullscreen-btn" (click)="toggleFullScreen()">
+                    ⛶
+                  </button>
+                </div>
+              </div>
+
+              <!-- </div> -->
+
+
+              <!-- Main container -->
+              <div id="pdf-preview-container">
+                <!-- Normal (non-fullscreen) preview -->
+                <div id="pdf-preview" class="pdf-preview"></div>
+
+                <!-- Fullscreen Modal -->
+                <div class="fullscreen-overlay" [class.active]="isFullscreen">
+                  <div class="fullscreen-content">
+                    <button class="close-btn" (click)="toggleFullScreen()">✕</button>
+                    <div id="fullscreen-pdf" class="pdf-preview"></div>
+
+                    <div class="controls">
+                      <button (click)="prevPage()" [disabled]="currentPage === 0">‹</button>
+                      <!-- <span>{{ currentPage + 1 }} / {{ renderedCanvases.length }}</span> -->
+                      <button (click)="nextPage()" [disabled]="currentPage === renderedCanvases.length - 1">›</button>
+                    </div>
+                  </div>
+                </div>
+                <!-- <button class="fullscreen-toggle" (click)="toggleFullScreen()">⛶</button> -->
+
+                <!-- Fullscreen toggle -->
+              </div>
+
+
+
+              <div class="preview-stats py-2">
+                <div><i class="bi bi-hand-thumbs-up-fill text-primary"></i> <i
+                    class="bi bi-lightbulb-fill text-warning"></i> 0</div>
+                <div>0 comments</div>
+              </div>
+              <div class="preview-actions">
+                <div class="action-buttons">
+                  <button class="btn btn-sm"><i class="bi bi-hand-thumbs-up"></i> Like</button>
+                  <button class="btn btn-sm"><i class="bi bi-chat-text"></i> Comment</button>
+                  <button class="btn btn-sm"><i class="bi bi-share"></i> Share</button>
+                  <button class="btn btn-sm"><i class="bi bi-send"></i> Send</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+
+
+
+
+
+  <button type="button" class="btn btn-primary btn-sm d-none" data-bs-toggle="modal" data-bs-target="#groupPopup"
+    id="open">
+  </button>
+
+  <!-- Modal Structure -->
+  <!-- Modal -->
+  <div class="modal fade" id="groupPopup" tabindex="-1" aria-labelledby="groupPopupLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-xl">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="groupPopupLabel">Selected Groups</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <!-- Group Tabs -->
+          <!-- Group Tabs -->
+          <ul class="nav nav-tabs mb-3" role="tablist">
+            <li class="nav-item" *ngFor="let groupName of getGroupNames(); let i = index">
+              <button class="nav-link" [ngClass]="{ 'active': i === 0 }" data-bs-toggle="tab"
+                [attr.data-bs-target]="'#group-tab-' + i" type="button" role="tab">
+                {{ groupName }}
+              </button>
+            </li>
+          </ul>
+
+          <!-- Group Tab Content -->
+          <div class="tab-content">
+            <div class="tab-pane fade" *ngFor="let groupName of getGroupNames(); let i = index"
+              [ngClass]="{ 'show active': i === 0 }" [attr.id]="'group-tab-' + i" role="tabpanel">
+
+              <!-- Platform Tabs within Group -->
+              <ul class="nav nav-tabs mb-3" role="tablist">
+                <li class="nav-item" *ngFor="let platform of getPlatformNames(groupName); let j = index">
+                  <button class="nav-link" [ngClass]="{ 'active': j === 0 }" data-bs-toggle="tab"
+                    [attr.data-bs-target]="'#platform-tab-' + i + '-' + j" type="button" role="tab">
+                    {{ capitalizeFirstLetter(platform) }}
+                  </button>
+                </li>
+              </ul>
+
+              <!-- Platform Tab Content within Group -->
+              <div class="tab-content">
+                <div class="tab-pane fade" *ngFor="let platform of getPlatformNames(groupName); let j = index"
+                  [ngClass]="{ 'show active': j === 0 }" [attr.id]="'platform-tab-' + i + '-' + j" role="tabpanel">
+
+                  <table class="table mb-0">
+                    <thead>
+                      <tr>
+                        <th>Account Name</th>
+                        <th>Account Type</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr *ngFor="let account of groupedPlatformDataByGroup[groupName][platform]">
+                        <td style="cursor:pointer" (click)="openInNewTab(account.link)">{{ account.name }}</td>
+                        <td><span class="badge bg-light text-dark border">{{ account.type }}</span></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+
+
+  <!-- Popup Modal -->
+  <div class="popup-overlay" *ngIf="selectedImagePopup" (click)="closePopup()">
+    <div class="popup-content" (click)="$event.stopPropagation()">
+      <button class="nav-button left" (click)="showPrevImage($event)">&#10094;</button>
+
+      <img [src]="selectedImagePopup" alt="Popup Image" />
+
+      <button class="nav-button right" (click)="showNextImage($event)">&#10095;</button>
+    </div>
+  </div>
+
+
+  <!-- Loading Spinner Overlay -->
+  <div *ngIf="loading" class="loading-overlay">
+    <div class="spinner-container">
+      <img src="assets/img/aigenerattion.gif" alt="Loading..." style="width: 150px; height: 150px;"><br>
+      <!-- <div class="spinner-border spinner-border-sm text-primary" style="width: 20px; height: 20px;" role="status"></div> -->
+      <p class="loading-text-dark">Generating Content...</p>
+    </div>
+  </div>
+
+  <div *ngIf="isloading" class="loading-overlayy">
+    <div class="spinner-container">
+      <div class="spinner-border spinner-border-sm text-primary" style="width: 40px; height: 40px;" role="status">
+      </div>
+      <!-- <p class="loading-text-dark">Loading...</p> -->
+    </div>
+  </div>
+</main><!-- End #main -->
+
+
+
+<app-footer></app-footer> <!-- Footer Component -->

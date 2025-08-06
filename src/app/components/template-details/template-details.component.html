@@ -1,0 +1,72 @@
+<router-outlet></router-outlet>
+<app-header></app-header> <!-- Header Component -->
+<app-sidebar></app-sidebar>
+
+<main id="main" class="main">
+
+    <div class="pagetitle">
+        <h1>Template Details</h1>
+        <nav>
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a routerLink="/template-details" routerLinkActive="active">Manage Templates</a>
+                </li>
+                <li class="breadcrumb-item active">Template Details</li>
+            </ol>
+        </nav>
+    </div><!-- End Page Title -->
+
+    <section class="section dashboard">
+        <div class="row">
+
+            <!-- Left side columns -->
+            <div class="col-lg-12">
+                <div class="row">
+
+                    <div class="col-12">
+                        <div class="col-lg-12">
+                            <div class="row">
+                                <div class="col-12">
+                                    <div class="card recent-sales overflow-auto">
+                                        <div class="card-body">
+                                            <h5 class="card-title">Template Details</h5>
+                                            <table class="table table-bordered">
+                                                <thead>
+                                                    <tr class="full-width-header">
+                                                        <th colspan="2">Template Details</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr>
+                                                        <th>Template Title</th>
+                                                        <td class="col-8">{{ tempData?.template_title }}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th>Template Parameters</th>
+                                                        <td class="col-8">{{ tempData?.template_params}}
+                                                        </td>
+                                                    </tr>
+                                                    <tr>
+                                                        <th>Template Content</th>
+                                                        <td [innerHTML]="tempData?.template_content"></td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+
+
+                                        </div>
+                                    </div>
+                                </div>
+
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+</main><!-- End #main -->
+
+
+<app-footer></app-footer> <!-- Footer Component -->

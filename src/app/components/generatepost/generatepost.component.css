@@ -1,0 +1,990 @@
+ng-select {
+  width: 100%;
+  min-width: 200px;
+  z-index: 0;
+}
+
+.ng-select .ng-select-container {
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  padding: 5px;
+}
+.error {
+  color: red;
+  font-size: 12px;
+  margin-top: 4px;
+}
+.loading-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(255, 255, 255, 0.8); /* Light blur effect */
+  -webkit-backdrop-filter: blur(5px); /* Blur effect for Safari */
+  backdrop-filter: blur(5px); /* Blur effect */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1050;
+}
+
+.spinner-container {
+  text-align: center;
+}
+
+.loading-text {
+  margin-top: 10px;
+  font-size: 18px;
+  font-weight: bold;
+  color: #007bff;
+}
+
+quill-editor {
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  width: 100%;
+  height: 200px;
+  border: none;
+}
+quill-editor-element {
+  border: none;
+}
+.pointer{
+  cursor: pointer;
+}
+
+::ng-deep .ql-editor {
+  min-height: 200px; /* Set a minimum height */
+  height: auto !important; /* Allow it to grow */
+  max-height: none; /* No limit on growth */
+  overflow-y: hidden; /* Hide scroll initially */
+}
+
+::ng-deep .ql-container {
+  min-height: 200px;
+  height: auto !important;
+}
+
+
+.card img {
+  width: 100%;
+  height: auto; /* Remove fixed height */
+  max-height: none; /* Remove max-height constraint */
+  object-fit: contain; /* Optional: Prevents cropping, adjusts to fit */
+  border-radius: 8px;
+}
+.image-a{
+  color: #007bff;
+  cursor: pointer;
+}
+.image-a:hover{
+  color: #007bff9c;
+}
+
+.timeZone{
+  min-width: 180px;
+}
+
+.preview-container {
+  display: inline-block;
+  margin: 10px;
+  text-align: center;
+}
+
+.preview-image {
+  max-width: 150px;
+  max-height: 150px;
+  margin-bottom: 5px;
+}
+
+.image-previews {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.loading-overlayy {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(255, 255, 255, 0.8); /* Light blur effect */
+  -webkit-backdrop-filter: blur(5px); /* Blur effect for Safari */
+  backdrop-filter: blur(5px); /* Blur effect */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1050;
+}
+
+/* Social media preview styles */
+.social-preview {
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  background-color: #fff;
+  padding: 12px;
+  margin-bottom: 15px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+
+.preview-header {
+  display: flex;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+/* Updated profile-img style with decreased size */
+.profile-img {
+  margin-right: 8px;
+}
+.preview-image {
+  max-width: 100%; /* Allow it to expand with container */
+  max-height: none; /* Remove height limit */
+}
+
+.preview-image img {
+  width: 100%;
+  height: auto;
+}
+
+/* Platform-specific adjustments */
+.facebook-preview .profile-img img {
+  width: 40px;
+  height: 40px;
+}
+
+.instagram-preview .profile-img img {
+  width: 40px;
+  height: 40px;
+}
+
+.twitter-preview .profile-img img {
+  width: 40px;
+  height: 40px;
+}
+
+.linkedin-preview .profile-img img {
+  width: 40px;
+  height: 40px;
+}
+
+.profile-info {
+  flex: 1;
+}
+
+.profile-name {
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.post-time, .company-info {
+  font-size: 12px;
+  color: #65676B;
+}
+
+.preview-content {
+  margin-bottom: 12px;
+  font-size: 14px;
+  white-space: pre-wrap;
+  line-height: 1.4;
+}
+
+.social-preview {
+  width: 100%;
+  max-width: 600px;
+  margin: 0 auto;
+}
+.preview-image img {
+  width: 100%;
+  height: auto;
+}
+
+
+.preview-stats {
+  font-size: 13px;
+  color: #65676B;
+  padding: 4px 0;
+  border-top: 1px solid #e0e0e0;
+  border-bottom: 1px solid #e0e0e0;
+  margin-bottom: 8px;
+}
+
+.preview-actions {
+  padding-top: 4px;
+}
+
+.action-buttons {
+  display: flex;
+  justify-content: space-around;
+}
+
+.action-buttons .btn {
+  background: none;
+  border: none;
+  color: #65676B;
+  font-size: 13px;
+  padding: 4px 8px;
+}
+
+/* Facebook specific styles */
+.facebook-preview {
+  background-color: #fff;
+}
+
+/* Instagram specific styles */
+.instagram-preview .preview-header {
+  padding-bottom: 8px;
+  border-bottom: 1px solid #efefef;
+  margin-bottom: 0;
+}
+
+.instagram-preview .action-icons {
+  display: flex;
+  font-size: 18px;
+}
+
+.instagram-preview .action-icons i {
+  margin-right: 15px;
+}
+
+.instagram-preview .likes {
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.instagram-preview .caption-text {
+  margin-left: 5px;
+  font-size: 14px;
+}
+
+.instagram-preview .view-comments {
+  font-size: 12px;
+  margin-top: 5px;
+}
+
+/* Twitter/X specific styles */
+.twitter-preview {
+  background-color: #fff;
+}
+
+.twitter-preview .preview-content {
+  font-size: 15px;
+}
+
+.twitter-preview .handle {
+  font-weight: normal;
+  font-size: 13px;
+}
+
+.twitter-preview .action-buttons .btn {
+  margin-right: 20px;
+}
+
+.twitter-preview .action-buttons span {
+  font-size: 12px;
+  margin-left: 5px;
+}
+
+/* LinkedIn specific styles */
+.linkedin-preview .company-info {
+  color: #5E5E5E;
+}
+
+.linkedin-preview .preview-stats {
+  display: flex;
+  justify-content: space-between;
+}
+
+/* General tab styles */
+.nav-tabs .nav-link {
+  color: #495057;
+}
+
+.nav-tabs .nav-link.active {
+  font-weight: 500;
+}
+
+.tab-content {
+  background-color: #f8f9fa;
+}
+.hashtag {
+  color: #0077b5; /* LinkedIn blue or choose your shade */
+}
+.ng-select .ng-value {
+  background-color: #e9ecef;
+  border-radius: 0.25rem;
+  padding: 0.2rem 0.5rem;
+  margin-right: 0.5rem;
+  margin-bottom: 0.2rem;
+  display: inline-flex;
+  align-items: center;
+}
+.ng-select .ng-value-label {
+  font-size: 0.875rem;
+}
+.ng-select .ng-value-icon {
+  margin-left: 0.5rem;
+  cursor: pointer;
+  font-weight: bold;
+}
+.ng-select .ng-placeholder {
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+.ng-select .ng-select-container {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  min-height:38px;
+}
+
+
+.single-image img {
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+  border-radius: 0px;
+  background: white;
+  padding: 1px;
+  /* border: 1px solid #ccc; */
+}
+
+.image-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  grid-auto-rows: 250px;
+  gap: 1px;
+}
+
+.image-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border: 1px solid #ccc;
+  /* border-radius: 8px; */
+  padding: 5px;
+  background-color: white;
+}
+
+.twitter .image-item{
+  border-radius: 8px;
+  margin: 1px;
+}
+
+
+
+
+.popup-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.8);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+.popup-content {
+  position: relative;
+  width: 900px;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  /* display: block; */
+  transform: scale(1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.popup-content img {
+  max-width: 100%;
+  max-height: 100%;
+  display: block;
+  margin: auto;
+}
+
+.nav-button {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 2rem;
+  background: rgba(0, 0, 0, 0.4);
+  color: white;
+  border: none;
+  cursor: pointer;
+  padding: 0.5rem;
+  z-index: 10;
+}
+
+.nav-button.left {
+  position: fixed;
+  transform: translate(-1500%, -40px);
+
+}
+
+.nav-button.right {
+  position: fixed;
+  transform: translate(1500%, -40px);
+}
+
+
+
+/* .popup-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(5px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+} */
+
+/* .popup-content {
+  position: relative;
+  max-width: 70%;
+  max-height: 100%;
+  border-radius: 10px;
+  overflow: hidden;
+  padding: 10px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+} */
+/* background: white; */
+
+.popup-content img {
+  max-width: 70%;
+  height: auto;
+  object-fit: contain;
+  margin: auto;
+  justify-content: center;
+}
+
+
+
+
+/* Responsive: on small screens, 1 image per row */
+@media (max-width: 768px) {
+  .image-grid {
+    grid-template-columns: 1fr;
+    grid-auto-rows: auto;
+  }
+
+  .image-item img {
+    height: auto;
+  }
+
+  .nav-button.left {
+    position: fixed;
+    transform: translate(-300%, -40px);
+
+  }
+
+  .nav-button.right {
+    position: fixed;
+    transform: translate(300%, -40px);
+  }
+}
+
+
+
+
+/* linkedin  */
+/* General image item styling - no border, no extra padding */
+.image-item {
+  position: relative;
+  overflow: hidden;
+  padding: 0;
+  margin: 0;
+  border: none;
+  border-radius: 0;
+}
+
+/* Image styling - remove borders, fit nicely */
+.image-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  border: none;
+  padding: 0px;
+  border-radius: 0;
+}
+
+/* Remove default spacing */
+.images-count-2,
+.images-count-3,
+.images-count-4,
+.images-count-5 {
+  gap: 2px; /* minimal gap between images */
+  padding: 0;
+  margin: 0;
+}
+
+/* Specific layouts */
+.images-count-2 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  height: 500px;
+}
+
+.images-count-3 {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  height: 500px;
+}
+
+.images-count-3 .image-item:nth-child(1) {
+  grid-row: span 2;
+}
+
+.images-count-4 {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 2px;
+  height: 400px; /* Set fixed height for consistency */
+}
+
+.images-count-4 .image-item:nth-child(1) {
+  grid-row: 1 / span 3;
+}
+
+.images-count-4 .image-item:nth-child(2),
+.images-count-4 .image-item:nth-child(3),
+.images-count-4 .image-item:nth-child(4) {
+  grid-row: auto;
+}
+
+
+.images-count-4 .image-item {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.images-count-4 img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  border: none;
+}
+
+.images-count-4 .image-item:not(:first-child) {
+  height: calc(400px / 3 - 3px); /* Adjust for vertical stacking and gap */
+}
+
+.images-count-5 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.images-count-5 .image-item:nth-child(1) {
+  grid-column: span 2;
+}
+
+.images-count-5 .image-item:nth-child(2) {
+  grid-column: span 1;
+}
+
+
+
+/* Overlay styling */
+.overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  color: #fff;
+  font-size: 22px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+
+@media (max-width: 768px) {
+  .images-count-4 {
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: repeat(2, 1fr);
+    height: auto;
+  }
+
+  .images-count-4 .image-item {
+    height: auto;
+  }
+}
+
+
+
+
+/* instagram  */
+.carousel-wrapper {
+  width: 100%;
+  /* max-width: 500px; */
+  margin: auto;
+  position: relative;
+}
+
+.carousel-image {
+  width: 100%;
+  height: 500px;
+  overflow: hidden;
+  position: relative;
+}
+
+.carousel-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  transform: scale(1); /* Zoom in (adjust value as needed) */
+  border-radius: 0px;
+}
+
+.nav-button {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(255, 255, 255, 0.428);
+  color: rgb(0, 0, 0);
+  font-size: 18px;
+  border: none;
+  /* padding: 15px; */
+  cursor: pointer;
+  border-radius: 50%;
+  z-index: 2;
+
+}
+
+.nav-button.prev {
+  left: 10px;
+  border-radius: 50%;
+}
+
+.nav-button.next {
+  right: 10px;
+  border-radius: 50%;
+}
+
+.nav-button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.carousel-indicator {
+  text-align: center;
+  /* margin-top: -5px; */
+  font-size: 14px;
+  color: #666;
+  /* z-index: 999; */
+}
+
+.carousel-dots {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  /* margin-top: 10px; */
+  transform: translate(10px, -20px);
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  background-color: #bbb;
+  border-radius: 50%;
+  display: inline-block;
+  transition: background-color 0.3s ease;
+}
+
+.dot.active {
+  background-color: #333;
+}
+
+.custom-gallery {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-width: 800px;
+  margin: auto;
+}
+
+.top-image img {
+  width: 100%;
+  height: auto;
+  border-radius: 0px;
+  object-fit: cover;
+}
+
+.bottom-images {
+  display: flex;
+  gap: 2px;
+}
+
+.link .image-item {
+  flex: 1;
+  position: relative;
+  border-radius: 0px;
+}
+
+.link .image-item img {
+  width: 100%;
+  height: 100px;
+  object-fit: cover;
+  border-radius: 0px;
+  /* border-radius: 8px; */
+}
+
+/* Overlay styling */
+.link .overlay-container {
+  position: relative;
+}
+
+.link .overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.6);
+  color: white;
+  font-size: 24px;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+}
+
+.image-container {
+  width: 100%;
+  display: block;
+  margin: auto;
+}
+
+.image-grid-three {
+  display: flex;
+  gap: 2px;
+  height: 400px;
+}
+
+.image-grid-three .left {
+  flex: 2;
+  margin-right: 2px;
+}
+
+.image-grid-three .left img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.image-grid-three .right {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.image-grid-three .right img {
+  height: 50%;
+  width: 100%;
+  object-fit: cover;
+}
+
+.image-grid-two {
+  display: flex;
+  gap: 2px;
+}
+
+.image-grid-two img {
+  width: 50%;
+  object-fit: cover;
+}
+
+.image-grid-four {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 2px;
+}
+
+.image-grid-four .image-cell img {
+  width: 100%;
+  height: 200px;
+  object-fit: cover;
+}
+
+.single-image img {
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
+
+
+
+
+
+.upload-section {
+  margin-bottom: 12px;
+}
+
+.linkedin-pdf-preview {
+  /* border: 1px solid #ccc; */
+  border-radius: 8px;
+  /* padding: 12px; */
+  width: 100%;
+  /* max-width: 1000px; */
+  margin: auto;
+  background: #fff;
+  box-shadow: 0 0 6px rgba(0, 0, 0, 0.1);
+  position: relative;
+}
+
+.pdf-page {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+  transform: scale(1);  /* You can adjust the scale value (e.g., 0.8) to fit your needs */
+  transform-origin: center;
+}
+
+.pdf-page canvas {
+  object-fit: cover;
+  max-width: 100%;
+  max-height: 100%;
+}
+
+.controls {
+  position: absolute;
+  top: 40%;
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  background-color: transparent;
+}
+
+.controls button {
+  font-size: 24px;
+  padding: 4px 12px;
+  border: none;
+  background: #e1e9f0;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.controls button:disabled {
+  opacity: 0.5;
+  /* cursor: not-allowed; */
+}
+
+
+/* Bottom Slider Controls */
+.slider-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  /* margin-top: -40px; */
+  padding: 0 10px;
+  gap: 10px;
+  background-color: rgba(0, 0, 0, 0.605);
+}
+
+.slider-controls span {
+  font-size: 14px;
+  min-width: 40px;
+  text-align: center;
+  color: whitesmoke;
+}
+
+.slider-controls input[type="range"] {
+  flex: 1;
+  cursor: pointer;
+  accent-color: #ffffff;
+  border: none;
+  height: 2px;
+  background-color: black;
+}
+
+.fullscreen-btn {
+  background: none;
+  border: none;
+  font-size: 20px;
+  cursor: pointer;
+  color: whitesmoke;
+}
+
+
+
+.fullscreen-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  backdrop-filter: blur(8px);
+  background: rgba(0, 0, 0, 0.6);
+  display: none;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+
+  &.active {
+    display: flex;
+  }
+}
+
+.fullscreen-content {
+  position: relative;
+  background: white;
+  /* border-radius: 12px; */
+  max-width: 100%;
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.pdf-preview {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  width: 100%;
+  height: auto;
+}
+
+
+
+.close-btn {
+  position: absolute;
+  top: 10px;
+  right: 15px;
+  font-size: 24px;
+  background: transparent;
+  border: none;
+  color: #000;
+  cursor: pointer;
+}
+
+.fullscreen-toggle {
+  margin-top: 8px;
+  font-size: 20px;
+  background: #f0f0f0;
+  border: none;
+  border-radius: 4px;
+  padding: 6px 10px;
+  cursor: pointer;
+}

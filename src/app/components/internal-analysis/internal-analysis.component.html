@@ -1,0 +1,72 @@
+<router-outlet></router-outlet>
+<app-header></app-header> <!-- Header Component -->
+<app-sidebar></app-sidebar>
+
+<main id="main" class="main">
+
+  <div class="pagetitle">
+    <h1>Internal Analysis</h1>
+    <nav>
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a routerLink="/internal-analysis" routerLinkActive="active">Home</a></li>
+        <li class="breadcrumb-item active">Internal Analysis</li>
+      </ol>
+    </nav>
+  </div><!-- End Page Title -->
+
+  <section class="section dashboard">
+    <div class="row">
+
+      <!-- Left side columns -->
+      <div class="col-lg-12">
+        <div class="row">
+
+          <div class="col-12">
+            <div class="card recent-sales overflow-auto">
+              <div class="card-body">
+                <h5 class="card-title">Internal Analysis</h5>
+
+                <div *ngFor="let data of migrationData">
+                  <div class="card mb-3 mt-4" style="height: 16rem;">
+                    <div class="filter">
+                      <a class="icon" href="#" data-bs-toggle="dropdown"><i class="bi bi-three-dots"></i></a>
+                      <ul class="dropdown-menu dropdown-menu-end dropdown-menu-arrow">
+                        <li class="pointer"><a class="dropdown-item">Generate
+                            Post</a></li>
+                      </ul>
+                    </div>
+                    <div class="row g-0">
+                      <div class="col-md-12">
+                        <div class="card-body p-2 m-0">
+                          <p class="text-muted">Published on {{data.added_date}} </p>
+                          <p class="card-text d-none">{{ formate(data.data)}}</p>
+                          <pre class="right-align m-0">
+                            {{plainText ? plainText.split(' ').slice(0, 25).join(' ') : '' }} <a href="">...load More</a>
+                          </pre>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Loading Spinner Overlay -->
+  <!-- <div *ngIf="loading" class="loading-overlay">
+    <div class="spinner-container">
+      <div class="spinner-border text-dark" style="width: 50px; height: 50px;" role="status"></div>
+      <p class="loading-text-dark">Pulling News...</p>
+    </div>
+  </div> -->
+
+</main><!-- End #main -->
+
+<app-footer></app-footer> <!-- Footer Component -->

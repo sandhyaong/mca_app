@@ -1,0 +1,236 @@
+<router-outlet></router-outlet>
+<app-header></app-header> <!-- Header Component -->
+<app-sidebar></app-sidebar>
+
+<main id="main" class="main">
+
+  <div class="pagetitle">
+    <h1>Australian Home Affairs Articles</h1>
+    <nav>
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a routerLink="/ahaarticle" routerLinkActive="active">News Pull</a></li>
+        <li class="breadcrumb-item active">Australian Home Affairs Articles</li>
+      </ol>
+    </nav>
+  </div><!-- End Page Title -->
+
+  <section class="section dashboard">
+    <div class="row">
+
+      <!-- Left side columns -->
+      <div class="col-lg-12">
+        <div class="row">
+
+          <div class="col-12">
+            <div class="card recent-sales overflow-auto">
+              <div class="card-body">
+                <h5 class="card-title">Australian Home Affairs Articles</h5>
+
+                <!-- Year Filter -->
+                <div class="d-flex align-items-center mb-3">
+                  <label for="yearSelect" class="me-2">Select Year:</label>
+                  <select id="yearSelect" class="form-select w-auto" [(ngModel)]="selectedYear">
+                    <option *ngFor="let year of years" [value]="year">{{ year }}</option>
+                  </select>
+                  <button class="btn btn-primary btn-sm ms-3" (click)="pullArticles()">Pull Articles</button>
+                </div>
+
+                <!-- Bordered Tabs -->
+                <ul class="nav nav-tabs nav-tabs-bordered">
+                  <li class="nav-item">
+                    <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#immigration">Immigration and
+                      Citizenship</button>
+                  </li>
+                  <li class="nav-item">
+                    <button class="nav-link" data-bs-toggle="tab" data-bs-target="#skilled-migration">Skilled
+                      Migration</button>
+                  </li>
+                  <li class="nav-item">
+                    <button class="nav-link" data-bs-toggle="tab" data-bs-target="#notifications">Notifications</button>
+                  </li>
+                </ul>
+
+                <div class="tab-content pt-2">
+                  <!-- Immigration and Citizenship -->
+                  <div class="tab-pane fade show active" id="immigration">
+                    <div *ngIf="immigrationArticles.length === 0 && !loading" class="text-center">
+                      <p class="text-muted">No articles available for Immigration and Citizenship in {{ selectedYear }}.
+                      </p>
+                    </div>
+                    <div *ngIf="immigrationArticles.length > 0">
+                      <div
+                        *ngFor="let article of immigrationArticles | paginate: { itemsPerPage: itemsPerPage, currentPage: immigrationPage }">
+                        <div class="card mb-3 mt-4">
+                          <div class="filter">
+                            <a class="icon" href="#" data-bs-toggle="dropdown"><i class="bi bi-three-dots"></i></a>
+                            <ul class="dropdown-menu dropdown-menu-end dropdown-menu-arrow">
+                              <li><a class="dropdown-item" [href]="article.article_url" target="_blank">View Article</a>
+                              </li>
+                              <li (click)="redirectGenratePost(article)" class="pointer" *ngIf="!isAuthorized([Role.Guest])"><a class="dropdown-item">Generate Post</a></li>
+                            </ul>
+                          </div>
+                          <div class="row g-0">
+                            <div class="col-md-2">
+                              <img [src]="article.image_url" class="img-fluid rounded" alt="{{ article.title }}" style="max-height: 150px; object-fit: cover;">
+
+                            </div>
+                            <div class="col-md-10">
+                              <div class="card-body">
+                                <h5 class="card-title">{{ article.title }}</h5>
+                                <p class="text-muted small">Published on {{ article.date | date:'MMMM d, y' }}</p>
+                                <p class="card-text">{{ article.summary }}</p>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <!-- Pagination Controls -->
+                      <nav *ngIf="immigrationArticles.length > itemsPerPage" aria-label="Page navigation">
+                        <ul class="pagination justify-content-center">
+                          <!-- Previous Button -->
+                          <li class="page-item" [class.disabled]="immigrationPage === 1">
+                            <a class="page-link" href="#"
+                              (click)="changePage('immigration', immigrationPage - 1)">Previous</a>
+                          </li>
+
+                          <!-- Page Numbers -->
+                          <li class="page-item" *ngFor="let page of getPageNumbers(immigrationArticles.length)"
+                            [class.active]="page === immigrationPage">
+                            <a class="page-link" href="#" (click)="immigrationPage = page">{{ page }}</a>
+                          </li>
+
+                          <!-- Next Button -->
+                          <li class="page-item"
+                            [class.disabled]="immigrationPage === getPageCount(immigrationArticles.length)">
+                            <a class="page-link" href="#"
+                              (click)="changePage('immigration', immigrationPage + 1)">Next</a>
+                          </li>
+                        </ul>
+                      </nav>
+                    </div>
+                  </div>
+
+                  <!-- Skilled Migration -->
+                  <div class="tab-pane fade pt-3" id="skilled-migration">
+                    <div *ngIf="skilledMigrationArticles.length === 0 && !loading" class="text-center">
+                      <p class="text-muted">No articles available for Skilled Migration in {{ selectedYear }}.</p>
+                    </div>
+
+                    <div class="card mb-3 mt-4" *ngFor="let article of skilledMigrationArticles">
+                      <div class="filter">
+                        <a class="icon" href="#" data-bs-toggle="dropdown"><i class="bi bi-three-dots"></i></a>
+                        <ul class="dropdown-menu dropdown-menu-end dropdown-menu-arrow">
+                          <li><a class="dropdown-item" [href]="article.article_url" target="_blank">View Article</a>
+                          </li>
+                          <li><a class="dropdown-item" href="#">Generate Post</a></li>
+                        </ul>
+                      </div>
+                      <div class="row g-0">
+                        <div class="col-md-2">
+                          <img [src]="article.image_url" class="img-fluid rounded" alt="{{ article.title }}" style="max-height: 150px; object-fit: cover;">
+                        </div>
+                        <div class="col-md-10">
+                          <div class="card-body">
+                            <h5 class="card-title">{{ article.title }}</h5>
+                            <p class="text-muted small">Published on {{ article.date }}</p>
+                            <p class="card-text">{{ article.summary }}</p>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <nav *ngIf="skilledMigrationArticles.length > itemsPerPage" aria-label="Page navigation">
+                      <ul class="pagination justify-content-center">
+                        <li class="page-item" [class.disabled]="skilledMigrationPage === 1">
+                          <a class="page-link" href="#"
+                            (click)="changePage('skilledMigration', skilledMigrationPage - 1)">Previous</a>
+                        </li>
+
+                        <li class="page-item" *ngFor="let page of getPageNumbers(skilledMigrationArticles.length)"
+                          [class.active]="page === skilledMigrationPage">
+                          <a class="page-link" href="#" (click)="skilledMigrationPage = page">{{ page }}</a>
+                        </li>
+
+                        <li class="page-item"
+                          [class.disabled]="skilledMigrationPage === getPageCount(skilledMigrationArticles.length)">
+                          <a class="page-link" href="#"
+                            (click)="changePage('skilledMigration', skilledMigrationPage + 1)">Next</a>
+                        </li>
+                      </ul>
+                    </nav>
+                  </div>
+
+                  <!-- Notifications -->
+                  <div class="tab-pane fade pt-3" id="notifications">
+                    <div *ngIf="notificationsArticles.length === 0 && !loading" class="text-center">
+                      <p class="text-muted">No articles available for Notifications in {{ selectedYear }}.</p>
+                    </div>
+                    <div class="card mb-3 mt-4" *ngFor="let article of notificationsArticles">
+
+                      <div class="filter">
+                        <a class="icon" href="#" data-bs-toggle="dropdown"><i class="bi bi-three-dots"></i></a>
+                        <ul class="dropdown-menu dropdown-menu-end dropdown-menu-arrow">
+                          <li><a class="dropdown-item" [href]="article.article_url" target="_blank">View Article</a>
+                          </li>
+                        </ul>
+                      </div>
+                      <div class="row g-0">
+                        <div class="col-md-2">
+                          <img [src]="article.image_url" class="img-fluid rounded" alt="{{ article.title }}" style="max-height: 150px; object-fit: cover;">
+                        </div>
+                        <div class="col-md-10">
+                          <div class="card-body">
+                            <h5 class="card-title">{{ article.title }}</h5>
+                            <p class="text-muted small">Published on {{ article.date }}</p>
+                            <p class="card-text">{{ article.summary }}</p>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <!-- Pagination for Notifications -->
+                    <nav *ngIf="notificationsArticles.length > itemsPerPage" aria-label="Page navigation">
+                      <ul class="pagination justify-content-center">
+                        <li class="page-item" [class.disabled]="notificationsPage === 1">
+                          <a class="page-link" href="#"
+                            (click)="changePage('notifications', notificationsPage - 1)">Previous</a>
+                        </li>
+
+                        <li class="page-item" *ngFor="let page of getPageNumbers(notificationsArticles.length)"
+                          [class.active]="page === notificationsPage">
+                          <a class="page-link" href="#" (click)="notificationsPage = page">{{ page }}</a>
+                        </li>
+
+                        <li class="page-item"
+                          [class.disabled]="notificationsPage === getPageCount(notificationsArticles.length)">
+                          <a class="page-link" href="#"
+                            (click)="changePage('notifications', notificationsPage + 1)">Next</a>
+                        </li>
+                      </ul>
+                    </nav>
+
+                  </div>
+                </div>
+                <!-- End Bordered Tabs -->
+
+              </div>
+            </div>
+          </div>
+
+
+        </div>
+      </div>
+
+    </div>
+  </section>
+  <!-- Loading Spinner Overlay -->
+  <div *ngIf="loading" class="loading-overlay">
+    <div class="spinner-container">
+      <div class="spinner-border text-dark" style="width: 50px; height: 50px;" role="status"></div>
+      <p class="loading-text-dark">Pulling News...</p>
+    </div>
+  </div>
+
+</main><!-- End #main -->
+
+
+<app-footer></app-footer> <!-- Footer Component -->

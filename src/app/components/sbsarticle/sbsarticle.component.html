@@ -1,0 +1,117 @@
+<router-outlet></router-outlet>
+<app-header></app-header> <!-- Header Component -->
+<app-sidebar></app-sidebar>
+
+<main id="main" class="main">
+
+  <div class="pagetitle">
+    <h1>SBS Articles</h1>
+    <nav>
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a routerLink="/sbsarticle" routerLinkActive="active">News Pull</a></li>
+        <li class="breadcrumb-item active">SBS Articles</li>
+      </ol>
+    </nav>
+  </div><!-- End Page Title -->
+
+  <section class="section dashboard">
+    <div class="row">
+
+      <!-- Left side columns -->
+      <div class="col-lg-12">
+        <div class="row">
+
+          <div class="col-12">
+            <div class="card recent-sales overflow-auto">
+              <div class="card-body">
+                <h5 class="card-title">SBS Articles</h5>
+
+                <!-- Bordered Tabs -->
+                <ul class="nav nav-tabs nav-tabs-bordered">
+                  <li class="nav-item">
+                    <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#immigration">Immigration Articles</button>
+                  </li>
+                </ul>
+
+                <div class="tab-content pt-2">
+                  <!-- Immigration and Citizenship -->
+                  <div class="tab-pane fade show active" id="immigration">
+                    <div *ngIf="immigrationArticles.length === 0 && !loading" class="text-center">
+                      <p class="text-muted">No Immigration articles available.</p>
+                    </div>
+
+                    <div *ngIf="immigrationArticles.length > 0">
+                      <div *ngFor="let article of immigrationArticles | paginate: { itemsPerPage: itemsPerPage, currentPage: immigrationPage }">
+                        <div class="card mb-3 mt-4">
+                          <div class="filter">
+                            <a class="icon" href="#" data-bs-toggle="dropdown"><i class="bi bi-three-dots"></i></a>
+                            <ul class="dropdown-menu dropdown-menu-end dropdown-menu-arrow">
+                              <li><a class="dropdown-item" [href]="article.link" target="_blank">View Article</a></li>
+                              <li *ngIf="!isAuthorized([Role.Guest])"><a (click)="redirectGenratePost(article)" class="dropdown-item pointer">Generate Post</a></li>
+                            </ul>
+                          </div>
+                          <div class="row g-0">
+                            <div class="col-md-2">
+                              <img [src]="article.image" class="img-fluid rounded" alt="{{ article.title }}" style="max-height: 150px; object-fit: cover;">
+                            </div>
+                            <div class="col-md-10">
+                              <div class="card-body">
+                                <h5 class="card-title">{{ article.title }}</h5>
+                                <p class="text-muted small">
+                                  Published on {{ article.date | date:'MMMM d, y, h:mm a' }}
+                                </p>
+
+                                <p class="card-text">{{ article.summary }}</p>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="text-center mt-3 mb-3">
+                        <button class="btn btn-primary btn-sm" (click)="loadMoreArticles()" *ngIf="immigrationArticles.length > 0">
+                          Load More
+                        </button>
+                      </div>
+                      <!-- Pagination Controls -->
+                      <nav *ngIf="immigrationArticles.length > itemsPerPage" aria-label="Page navigation">
+                        <ul class="pagination justify-content-center">
+                          <!-- Previous Button -->
+                          <li class="page-item" [class.disabled]="immigrationPage === 1">
+                            <a class="page-link" href="#" (click)="changePage(immigrationPage - 1)">Previous</a>
+                          </li>
+
+                          <!-- Page Numbers -->
+                          <li class="page-item" *ngFor="let page of getPageNumbers()" [class.active]="page === immigrationPage">
+                            <a class="page-link" href="#" (click)="immigrationPage = page">{{ page }}</a>
+                          </li>
+
+                          <!-- Next Button -->
+                          <li class="page-item" [class.disabled]="immigrationPage === getPageCount()">
+                            <a class="page-link" href="#" (click)="changePage(immigrationPage + 1)">Next</a>
+                          </li>
+                        </ul>
+                      </nav>
+                    </div>
+                  </div>
+                </div><!-- End Bordered Tabs -->
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Loading Spinner Overlay -->
+  <div *ngIf="loading" class="loading-overlay">
+    <div class="spinner-container">
+      <div class="spinner-border text-dark" style="width: 50px; height: 50px;" role="status"></div>
+      <p class="loading-text-dark">Pulling News...</p>
+    </div>
+  </div>
+
+</main><!-- End #main -->
+
+<app-footer></app-footer> <!-- Footer Component -->

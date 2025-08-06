@@ -1,0 +1,42 @@
+/* .card{
+    height: 78%;
+} */
+.card-title {
+  margin: 0;
+}
+.bi .bi-file-post::before {
+  color: #4154f1;
+}
+
+.card {
+  min-height: 150px;
+}
+
+.card-icon {
+  width: 50px;
+  height: 50px;
+  background: #f8f9fa;
+}
+.ps-3{
+    margin-top: 2px;
+}
+.table-title{
+  padding: 25px 0px 5px 0px;
+}
+.datatable-container{
+  border-bottom: none !important;
+  box-shadow: none !important;
+}
+
+table.dataTable, table.dataTable tbody, table.dataTable thead {
+  border-bottom: none !important;
+}
+
+::ng-deep .datatable-table {
+  border-bottom: none !important;
+}
+
+.datatable-wrapper.no-footer .datatable-container,
+table.dataTable.no-footer {
+    border-bottom: none !important;
+}

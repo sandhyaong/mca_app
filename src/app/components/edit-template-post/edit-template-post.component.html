@@ -1,0 +1,255 @@
+<router-outlet></router-outlet>
+<app-header></app-header> <!-- Header Component -->
+<app-sidebar></app-sidebar>
+
+<main id="main" class="main">
+
+  <div class="pagetitle">
+    <h1>Edit Template Post</h1>
+    <nav>
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a routerLink="/addTemplate" routerLinkActive="active">Manage Template</a></li>
+        <li class="breadcrumb-item active">Edit Template Post</li>
+      </ol>
+    </nav>
+  </div><!-- End Page Title -->
+  <div class="toast-container position-fixed top-0 end-0 p-2" style="z-index: 1050">
+    <div *ngIf="showToast" class="alert alert-{{toastType}} alert-dismissible fade show" role="alert">
+      <i class="bi bi-{{icon}} me-1"></i>
+      {{toastMessage}}
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+  </div>
+
+  <section class="section dashboard">
+    <div class="row">
+
+      <!-- Left side columns -->
+      <div class="col-lg-12">
+        <div class="row">
+
+          <div class="col-12">
+            <div class="card recent-sales overflow-auto">
+              <div class="card-body">
+                <h5 class="card-title">Edit Template Post</h5>
+                <form [formGroup]="tempPostForm">
+                  <!-- Template Title -->
+                  <div class="mb-3">
+                    <label class="form-label">Template Post Title</label>
+                    <input type="text" class="form-control" formControlName="templatePostTitle" required />
+                  </div>
+
+                  <div class="row mb-4">
+                    <!-- Post Schedule Date -->
+                    <div class="col-md-4">
+                      <label class="form-label">Post Schedule Date</label>
+                      <input type="date" id="date" class="form-control" formControlName="scheduled_date_time" required
+                        (click)="openDatePicker()" />
+                      <span class="text-danger" *ngIf="hasError('platform')">
+                        Schedule Date is required
+                      </span>
+
+                    </div>
+
+                    <div class="col-md-4">
+                      <label class="form-label" for="time">Select Time:</label>
+                      <input class="form-control" id="time" type="time" formControlName="selectedTime"
+                        (click)="openTimePicker()" />
+                      <span class="text-danger" *ngIf="hasError('platform')">
+                        Schedule Time is required
+                      </span>
+                    </div>
+
+
+                    <div class="col-md-4">
+                      <label for="time_zone" class="form-label">Select Time Zone:</label>
+                      <!-- <select id="time_zone" formControlName="time_zone" class="form-select">
+                      <option *ngFor="let tz of timezones" [value]="tz.param_value">{{ tz.param_value }}</option>
+                    </select> -->
+                      <ng-select class="w-100 z-2" [items]="timezones" bindLabel="param_value" bindValue="param_value"
+                        formControlName="time_zone" [searchable]="true" [multiple]="false" [clearable]="false"
+                        placeholder="Select a time zone">
+                      </ng-select>
+                    </div>
+                  </div>
+
+                  <div class="row">
+                    <!-- Template Image -->
+                    <div class="col-md-4 mb-3">
+                      <!-- <label class="form-label">Template Post Image</label>
+                      <input type="file" class="form-control" formControlName="templatePostImage" required /> -->
+                      <div class="regenrate d-flex">
+                        <label class="form-label d-flex">Template Image Generation</label>
+                        <div class="form-check form-switch mx-2">
+                          <input class="form-check-input" type="checkbox" id="flexSwitchCheckDefault"
+                            (change)="onToggle()"  [required]="isImageRequired && !hasFileImage">
+                          <label class="form-check-label" for="flexSwitchCheckDefault"></label>
+                        </div>
+                      </div>
+
+                      <input type="file" class="form-control"
+                      [class.is-invalid]="isImageRequired && !isImageSelect && (!getImageName || getImageName === '') && !tempPostForm.get('image_url')?.value"
+                        (change)="onImageUpload($event)" required accept="image/jpeg, image/png, image/jpg" multiple />
+
+                      <!-- Multiple Image Preview -->
+                      <div *ngIf="imagePreviews?.length > 0">
+                        <a href="javascript:void(0);" (click)="openAllImagesInTabs()">View Images</a>
+                        <a href="javascript:void(0);" class="text-danger ms-2 mx-2" (click)="deleteImage()">Delete Images</a>
+                      </div>
+
+                      <!-- View + Delete for selected image (create mode) -->
+                      <div *ngIf="isImageSelect == true && imagePreviews?.length == 0">
+                        <a [href]="image" target="_blank">View Image</a>
+                        <a href="javascript:void(0);" class="text-danger ms-2 mx-2" (click)="deleteImage()">Delete Images</a>
+                      </div>
+
+                      <!-- View + Delete for previously uploaded image (update mode) -->
+                      <div *ngIf="getImageName !== null && isImageSelect == false && getImageName!==''">
+                        <a href="javascript:void(0);" (click)="checkAndOpenImage(getImageName)">View Image</a>
+                        <a href="javascript:void(0);" class="text-danger ms-2 mx-2" (click)="deleteImage()">Delete Images</a>
+                      </div>
+
+                      <a *ngIf="getImageName == null"></a>
+
+                      <!-- Validation message -->
+                      <div *ngIf="isImageRequired && !isImageSelect && (!getImageName || getImageName === '') && !hasValidImageUrl">
+                        <span class="text-danger">Either Template Image or Template Image URL is required.</span>
+                      </div>
+                    </div>
+
+
+                    <!-- ChatGpt model -->
+                    <div class="col-md-4 mb-3">
+                      <label class="form-label">ChatGPT Model</label>
+                      <select class="form-select" formControlName="chatGpt" required>
+                        <option value="" hidden>Select ChatGPT Model</option>
+                        <option *ngFor="let chatGpt of  chatGptModels" [value]="chatGpt.param_value">{{
+                          chatGpt.param_value | uppercase}}
+                        </option>
+                      </select>
+                    </div>
+
+
+                    <div class="col-md-4">
+                      <label class="form-label">Post Platform:</label>
+                      <ng-select [items]="platForms" bindLabel="param_value" bindValue="param_value"
+                        formControlName="platform" [multiple]="true" [searchable]="false"
+                        placeholder="Select Posting Platform" *ngIf="platForms.length > 0"
+                        (change)="onPlatformChange($event)" required>
+                      </ng-select>
+                      <span class="text-danger" *ngIf="hasError('platform')">
+                        Post Paltform is required
+                      </span>
+                    </div>
+
+                    <div class="mb-3">
+                      <label class="form-label">Template Image Url</label>
+                      <input type="text" class="form-control" formControlName="image_url"  [required]="isImageRequired && !isImageSelect && (!getImageName || getImageName === '') && !hasValidImageUrl" (input)="onImageUrlChange($event)" />
+                      <div *ngIf="isImageRequired && !isImageSelect && (!getImageName || getImageName === '') && !hasValidImageUrl">
+                        <span class="text-danger">Either Template Image or Template Image URL is required.</span>
+                      </div>
+                    </div>
+
+
+                    <!-- Template Image -->
+                    <!-- <div class="col-md-4 mb-3">
+                      <div class="regenrate d-flex">
+                        <label class="form-label d-flex">Template Image Generation
+                        </label>
+                        <div class="form-check form-switch mx-2">
+                          <input class="form-check-input" type="checkbox" id="flexSwitchCheckDefault">
+                          <label class="form-check-label" for="flexSwitchCheckDefault"></label>
+                        </div>
+                      </div>
+                      <input type="file" class="form-control" formControlName="templatePostImage" required />
+                    </div> -->
+
+
+                  </div>
+
+                  <!-- Instruction -->
+                  <div class="col-md-12 mb-3">
+                    <label class="form-label">Instructions:</label>
+                    <textarea class="form-control" formControlName="instruction"
+                      placeholder="Add specific instructions..."></textarea>
+                    <!-- <span class="text-danger" *ngIf="hasError('instructions')">
+                      Instructions is required
+                    </span> -->
+                  </div>
+
+                  <!-- Template Content -->
+                  <div class="mb-3">
+                    <label class="form-label">Template Post Content
+                      <button class="btn btn-primary btn-sm" (click)="regenratedTemplate()">Re-Generate
+                        Post</button></label>
+                    <!-- <textarea class="form-control" formControlName="templateContent" rows="4" required></textarea> -->
+                    <quill-editor formControlName="templatePostContent" [modules]="editorModules"></quill-editor>
+                  </div>
+
+
+                  <div class="row">
+                    <div class="col-12 col-sm-6 col-md-4 col-lg-3" *ngFor="let img of images; let i = index">
+                      <!-- Check if img is NOT null before rendering the card -->
+                      <div class="card position-relative" *ngIf="img">
+                        <div class="card-body profile-card p-0 d-flex flex-column align-items-center">
+                          <!-- Buttons Positioned at the Right -->
+                          <div class="button position-absolute top-0 end-0 p-2">
+                            <button class="btn btn-primary" (click)="selectImage(img)"><i
+                                class="bi bi-check"></i></button>
+                            <button class="btn btn-danger mx-2" (click)="manualDeleteImage(img, i)"><i
+                                class="bi bi-trash"></i></button>
+                          </div>
+
+                          <!-- Image Wrapped in <a> to Open in New Tab -->
+                          <a [href]="this.path_template_img + '/' + img" target="_blank">
+                            <img [src]="this.path_template_img + '/' + img" alt="Profile"
+                              class="profile_image w-100 p-0 m-0">
+                          </a>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Submit Button -->
+                  <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                    <button class="btn btn-secondary btn-sm" type="button" (click)="addInstantPostData()"
+                      [hidden]="tempData?.status == 'Posted'">Instant Post</button>
+                    <button class="btn btn-primary btn-sm" type="button" (click)="updateTemplatePostById()"
+                      [hidden]="tempData?.status == 'Posted'">Save
+                      Draft</button>
+                    <button class="btn btn-secondary btn-sm" type="button" (click)="scheduleTemplatePost()"
+                      [hidden]="tempData?.status == 'Posted'">Schedule
+                      Template Post</button>
+                    <button class="btn btn-primary btn-sm" type="button" [hidden]="tempData?.status !== 'Posted'"
+                      (click)="saveDefaultValue()">Save Post</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <!-- Loading Spinner Overlay -->
+  <div *ngIf="loading" class="loading-overlay">
+    <div class="spinner-container">
+      <img src="assets/img/aigenerattion.gif" alt="Loading..." style="width: 150px; height: 150px;"><br>
+      <!-- <div class="spinner-border spinner-border-sm text-primary" style="width: 20px; height: 20px;" role="status"></div> -->
+      <p class="loading-text-dark">Generating Content...</p>
+    </div>
+  </div>
+
+
+  <div *ngIf="isloading" class="loading-overlayy">
+    <div class="spinner-container">
+      <div class="spinner-border spinner-border-sm text-primary" style="width: 40px; height: 40px;" role="status">
+      </div>
+      <!-- <p class="loading-text-dark">Loading...</p> -->
+    </div>
+  </div>
+
+</main><!-- End #main -->
+
+
+<app-footer></app-footer> <!-- Footer Component -->
